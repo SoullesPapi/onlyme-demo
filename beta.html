@@ -253,22 +253,14 @@ async function loadContract(id){
 }
 async function account(){
   if(me.role==="agency")await profileForm();else view(`<h2>${L("Аккаунт","Account")}</h2>`);
-  const bl=me.billing;
-  if(me.role==="agency"&&bl.paid&&!bl.active)await loadRate();
-  if(me.role==="agency"&&bl.paid)$("#view").insertAdjacentHTML("beforeend",bl.until&&Date.parse(bl.until)>Date.now()?`<div class="card mut"><span class="ok">${L("Подписка до","Subscribed until")} ${day(bl.until)}</span></div>`:me.verified&&!bl.active?payCard():"");
-  $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
+    $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
 }
 async function adminPage(){
   const d=await api("admin_list");pending=d.photos;
-  const s=d.billing;await loadRate();
-  view(`<h2>${L("Подписка","Subscription")}</h2><div class="card"><b>${s.paid?`<span class="warn">${L("Платный режим включён","Paid mode is on")}</span>`:`<span class="ok">${L("Сейчас всё бесплатно","Everything is free now")}</span>`}</b>
-  <label>${L("Цена за 30 дней, Stars","Price per 30 days, Stars")}</label><input id="price" type="number" min="1" max="10000" value="${esc(s.price)}">
-  <label>${L("Цена в $ (пусто: посчитается сама)","Price in $ (empty: calculated automatically)")}</label><input id="usd" inputmode="decimal" maxlength="7" value="${esc(s.usd??"")}">
-  <p class="mut">${esc(s.price)} ⭐ ≈ ${money(+s.usd||s.price*STAR_USD,"USD")}${fx?" · "+money((+s.usd||s.price*STAR_USD)*fx,CUR):""}</p>
-  <div class="row"><button type="button" class="p" data-paid="${!s.paid}">${s.paid?L("Сделать бесплатным","Make it free"):L("Включить оплату","Turn payments on")}</button><button type="button" data-paid="${s.paid}">${L("Сохранить цену","Save price")}</button></div></div>
+  view(`
   ${d.payments.map(p=>`<div class="card"><b>${esc(p.name||"?")}</b> · ${esc(p.stars)} ⭐ · ${day(p.paid_at)}${p.refunded?` · <span class="warn">${L("возвращено","refunded")}</span>`:`<div class="row"><button type="button" data-refund="${esc(p.charge_id)}">${L("Вернуть Stars","Refund")}</button></div>`}</div>`).join("")}
   <h2>${L("Агентства","Agencies")}</h2>${d.agencies.length?d.agencies.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="${a.users.blocked?"warn":a.users.verified?"ok":"warn"}">· ${a.users.blocked?L("заблокировано","blocked"):a.users.verified?L("одобрено","approved"):L("ждёт проверки","waiting")}</span><p>${esc(a.about)}</p><div class="mut">${esc(a.ready)}</div>
-  <div class="row"><button type="button" class="p" data-set="verified" data-val="${!a.users.verified}" data-uid="${a.user_id}">${a.users.verified?L("Отозвать одобрение","Revoke approval"):L("Одобрить","Approve")}</button><button type="button" data-set="blocked" data-val="${!a.users.blocked}" data-uid="${a.user_id}">${a.users.blocked?L("Разблокировать","Unblock"):L("Заблокировать","Block")}</button>${s.paid?`<button type="button" data-grant="${a.user_id}">${L("+30 дней бесплатно","+30 free days")}</button>`:""}</div>${s.paid&&a.users.paid_until&&Date.parse(a.users.paid_until)>Date.now()?`<div class="mut">${L("Доступ до","Access until")} ${day(a.users.paid_until)}</div>`:""}</div>`).join(""):`<div class="card mut">${L("Пока никого.","Nobody yet.")}</div>`}
+  <div class="row"><button type="button" class="p" data-set="verified" data-val="${!a.users.verified}" data-uid="${a.user_id}">${a.users.verified?L("Отозвать одобрение","Revoke approval"):L("Одобрить","Approve")}</button><button type="button" data-set="blocked" data-val="${!a.users.blocked}" data-uid="${a.user_id}">${a.users.blocked?L("Разблокировать","Unblock"):L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Пока никого.","Nobody yet.")}</div>`}
   <h2>${L("Фото на проверке","Photos to review")}</h2>${d.photos.length?d.photos.map((x,i)=>`<div class="card"><b>${esc(x.name)}, ${esc(x.age)}</b><div class="thumbs" style="margin-top:8px">${x.urls.map(u=>`<div><img src="${esc(u)}" alt=""></div>`).join("")}</div><div class="row"><button type="button" class="p" data-photos="${i}" data-val="true">${L("Одобрить","Approve")}</button><button type="button" data-photos="${i}" data-val="false">${L("Отклонить и удалить","Reject and delete")}</button></div></div>`).join(""):`<div class="card mut">${L("Нет новых фото.","No new photos.")}</div>`}
   <h2>${L("Жалобы","Reports")}</h2>${d.reports.length?d.reports.map(r=>`<div class="card">${L("На","About")}: <b>${esc(r.target_name||"?")}</b><p>${esc(r.reason)}</p><div class="row"><button type="button" data-set="blocked" data-val="true" data-uid="${r.target_id}">${L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Жалоб нет.","No reports.")}</div>`}`);
 }
@@ -287,7 +279,6 @@ const DOCS={rules:{ru:["Правила",[
 ["Нарушения","Мы можем отклонить фото или заблокировать аккаунт. О нарушении сообщайте кнопкой «Пожаловаться» в сделке. При опасности обращайтесь в полицию."]]],
 en:["Rules",[
 ["Who can use it","Only people aged 18 or older, acting voluntarily and for themselves. One role per account: model or agency. Models pass identity verification; the service owner reviews agencies."],
-["What OnlyMe is","A place where models post profiles and agencies send them offers. OnlyMe is not an employer, an agent or a party to your contracts, and does not guarantee income or the other side's honesty."],
 ["Not allowed","Anything involving people under 18. Coercion, threats, deception, human trafficking. Offers of sexual or escort services. Nudity or explicit material in profiles. Other people's photos or data. Charging models to join, train or be listed. Taking documents or passwords. Spam and collecting contacts. Anything illegal where you live."],
 ["Consent","A model may refuse any task and end the cooperation. The app never forces anyone to accept an offer."],
 ["Contracts and money","The contract from the app is a sample; agreeing in the app does not replace signatures. OnlyEscrow is a separate service with its own rules, and we are not responsible for it. Each side pays its own taxes."],
@@ -295,7 +286,6 @@ en:["Rules",[
 ["Violations","We may reject photos or block an account. Report violations with the “Report” button in a deal. If you are in danger, contact the police."]]]},
 privacy:{ru:["Конфиденциальность",[
 ["Что мы храним","Telegram ID, язык, роль и отметку о возрасте; анкету и фото; предложения и сообщения; условия договоров и их PDF; жалобы; данные об оплате (сумма, дата, номер платежа); статус проверки личности, номер проверки и возраст."],
-["Проверка личности","Документ и селфи модель передаёт сервису Didit, он обрабатывает их по своей политике. Наш сервер получает результат проверки вместе с данными документа, но сохраняет только статус, номер проверки и возраст."],
 ["Зачем","Чтобы приложение работало: анкеты, сделки, договоры, оплата, защита от несовершеннолетних и нарушителей. Рекламе и третьим лицам данные не продаём."],
 ["Кто видит","Анкеты моделей видят одобренные агентства, фото после проверки. Переписку и договор видят участники сделки. Владелец сервиса имеет технический доступ к данным. Ваш Telegram ID другим пользователям не показывается."],
 ["Где и через кого","Данные лежат на серверах Supabase в ЕС. Уведомления, договоры и оплата идут через Telegram. Страницу и файлы отдают GitHub, Google Fonts и jsDelivr (курсы валют): они видят технические данные соединения, например IP-адрес. Часовой пояс для выбора валюты остаётся на вашем устройстве."],
@@ -368,7 +358,7 @@ document.addEventListener("submit",e=>{
 });
 (async()=>{
   if(!tg||!tg.initData)return view(`<div class="card">${L("Откройте приложение через кнопку меню бота в Telegram.","Open the app with the bot's menu button in Telegram.")}</div>`);
-  tg.ready();tg.expand();
+  tg.ready();tg.expand();try{if(tg.isVersionAtLeast&&tg.isVersionAtLeast("8.0")&&!tg.isFullscreen)tg.requestFullscreen()}catch(e){}
   try{me=await api("me");if(me.role==="model"&&me.kyc_status&&!me.verified){await api("check_verification").catch(()=>{});me=await api("me")}await render()}catch(e){view(`<div class="card">${esc(e.message)}</div>`)}
 })();
 </script>
