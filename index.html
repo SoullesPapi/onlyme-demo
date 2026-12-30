@@ -243,6 +243,20 @@ button.erow:active{transform:none;opacity:.8}
 .safe{font-size:11px;color:var(--mut);text-align:center;margin:0 8px}
 button.fill{align-self:flex-start;font-size:12px;padding:5px 12px;margin:8px 0 0;border-style:dashed;border-color:var(--acc);color:var(--acc);background:transparent}
 </style>
+<style>
+/* широкий экран (компьютер) */
+@media (min-width:860px){
+main{max-width:1080px}
+#view{max-width:640px;margin:auto}
+#view:has(#list){max-width:none}
+#view:has(#list)>.srch,#view:has(#list)>.tour,#view:has(#list)>.flt{max-width:640px;margin-left:auto;margin-right:auto}
+#list{grid-template-columns:repeat(auto-fill,minmax(230px,280px));justify-content:center}
+.media{height:300px}
+nav{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
+.hero.intro,.hero.pickrole{max-width:520px;margin-left:auto;margin-right:auto}
+}
+html.tgfs body{padding-top:0}
+</style>
 <main>
 <div class="tools"><button type="button" class="ib" id="bell" data-bell="1" aria-label="Уведомления"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><i hidden></i></button><button type="button" class="ib" id="theme" data-theme-btn="1" aria-label="Тема: день или ночь"></button><div id="lang" data-on="ru" role="group" aria-label="Язык"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><button type="button" data-lang="ru" data-l="ru">RU</button><button type="button" data-lang="en" data-l="en">EN</button></div></div><header><svg width="92" height="83" viewBox="0 0 200 180" role="img" aria-label="Логотип OnlyMe: сердце из крыльев с нимбом"><defs><linearGradient id="om" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="180" y2="170"><stop stop-color="#FFD3E4"/><stop offset=".5" stop-color="#FF6FA8"/><stop offset="1" stop-color="#C77DFF"/></linearGradient></defs><path d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om)"/><g transform="translate(200 0) scale(-1 1)"><path d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om)"/></g><ellipse cx="100" cy="20" rx="30" ry="8" fill="none" stroke="#F3C87A" stroke-width="5"/></svg><h1 class="wm">Only<span class="sig">Me</span></h1><span class="demo">Демо · 18+</span><div class="tag">твои правила</div></header>
 <div class="mut">Демо: данные вымышленные и хранятся только в этом браузере. 18+.</div>
@@ -253,7 +267,7 @@ button.fill{align-self:flex-start;font-size:12px;padding:5px 12px;margin:8px 0 0
 const CATS={model:"Модели"};
 const seed={items:[
 {id:1,cat:"model",name:"Алиса (демо)",lang:"Русский, английский",share:35,limits:"Без встреч с фанами",about:"Нужна помощь с продвижением."},
-{id:2,cat:"model",name:"Мира (демо)",lang:"Английский",share:30,limits:"Без показа лица",about:"Ищу команду."},,,,],deals:[],fav:[]};
+{id:2,cat:"model",name:"Мира (демо)",lang:"Английский",share:30,limits:"Без показа лица",about:"Ищу команду."}],deals:[],fav:[]};
 let db=null,tab=(()=>{try{return localStorage.getItem("onlyme_role")==="model"?"deal":"cat"}catch(e){return "cat"}})(),cat="all",note="",q="",maxShare="",sort="",fl="",fr="",open=null,draft="";
 try{db=JSON.parse(localStorage.getItem("vitrina2"));
  if(!db){const o=JSON.parse(localStorage.getItem("vitrina"));
@@ -680,7 +694,7 @@ acc.onclick=e=>{e.stopPropagation();root="acc";show("acc")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 try{
  tg?.BackButton?.onClick(back);
- if(tg?.initData&&["ios","android"].includes(tg.platform)&&tg.isVersionAtLeast("8.0")){document.documentElement.classList.add("tgfs");tg.requestFullscreen();tg.disableVerticalSwipes?.()}
+ if(tg?.initData&&["ios","android","tdesktop","macos","weba","webk","web"].includes(tg.platform)&&tg.isVersionAtLeast("8.0")){document.documentElement.classList.add("tgfs");tg.requestFullscreen();tg.disableVerticalSwipes?.()}
 }catch(e){}
 })();
 </script>
