@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OnlyMe (тест)</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0E0B0D;--card:#1A1417;--line:#35252D;--pink:#FF6FA8;--mut:#B7A5AD}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0,#2b1220,var(--bg) 55%) fixed,var(--bg);color:#fff;font:15px/1.45 system-ui,sans-serif;padding:calc(12px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 14px 90px}
+main,header{max-width:640px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font:italic 600 30px/1 Georgia,serif;margin:0;background:linear-gradient(100deg,#fff 20%,#FF6FA8 70%,#C77DFF);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
+h2{font-size:19px;margin:6px 0 10px}
+.badge{font-size:11px;border:1px solid #8a6b2b;color:#FFDA8A;border-radius:99px;padding:2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+.mut{color:var(--mut);font-size:13px}
+.ok{color:#3FE0A0}.warn{color:#FFDA8A}
+label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}
+input,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#120E10;color:#fff;font:inherit}
+input[type=checkbox]{width:auto;margin:3px 8px 0 0}
+.check{display:flex;align-items:flex-start;color:#fff;font-size:14px}
+button{font:inherit;font-weight:600;font-size:14px;border-radius:99px;border:1px solid var(--line);background:#221A1E;color:#fff;padding:9px 16px;cursor:pointer}
+button.p{background:linear-gradient(90deg,#FF8FB8,#FF6FA8,#D77BF0);border:0;color:#2a0b18}
+button:disabled{opacity:.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-weight:500;font-size:13px;padding:6px 12px}
+.chips button.on{background:#4a1d34;border-color:var(--pink)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:#140F12;border-top:1px solid var(--line);padding:8px 6px calc(8px + var(--tg-safe-area-inset-bottom,0px))}
+nav button{border:0;background:none;color:var(--mut);flex:1;max-width:150px}
+nav button.on{color:var(--pink)}
+.msg{max-width:82%;padding:9px 13px;border-radius:16px;margin:6px 0;background:#221A1E;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
+.msg.me{margin-left:auto;background:linear-gradient(90deg,#FF8FB8,#FF6FA8);color:#2a0b18}
+form.send{display:flex;gap:8px;margin-top:10px}
+#toast{position:fixed;left:14px;right:14px;bottom:76px;margin:0 auto;max-width:420px;background:#fff;color:#1a1014;border-radius:14px;padding:11px 14px;text-align:center;display:none;z-index:5}
+</style>
+</head>
+<body>
+<header><h1>OnlyMe</h1><span><span class="badge">ТЕСТ · 18+</span> <button id="lang" type="button">EN</button></span></header>
+<main id="view"><div class="card">…</div></main>
+<nav id="nav" hidden></nav>
+<div id="toast" role="status"></div>
+<script>
+const API="https://ienkgxpbxqotvivqlwtm.supabase.co/functions/v1/api";
+const tg=window.Telegram&&Telegram.WebApp;
+let lang="ru";try{lang=localStorage.getItem("onlyme_lang")||((tg&&tg.initDataUnsafe.user||{}).language_code==="en"?"en":"ru")}catch(e){}
+let me=null,tab="home",sub=null,timer=0,regRole="model";
+const L=(ru,en)=>lang==="en"?en:ru;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",3200)}
+const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],profile_required:["Сначала заполните профиль агентства.","Fill in your agency profile first."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."]};
+const why=c=>ERR[c]?L(...ERR[c]):L("Что-то пошло не так. Попробуйте ещё раз.","Something went wrong. Try again.");
+async function api(action,data={}){
+  let j;try{j=await (await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,action,initData:tg.initData})})).json()}catch(e){throw new Error(L("Нет связи с сервером.","Cannot reach the server."))}
+  if(!j.ok)throw new Error(why(j.error));
+  return j.data;
+}
+const run=async f=>{try{await f()}catch(e){toast(e.message)}};
+
+const LANGS=[["Русский","Russian"],["Английский","English"],["Турецкий","Turkish"],["Немецкий","German"],["Французский","French"],["Испанский","Spanish"]];
+const LIMITS=[["Без показа лица","No face"],["Без личных встреч","No in-person meetings"],["Без видеозвонков","No video calls"],["Без прямых эфиров","No live streams"],["Контент только с моего одобрения","Content only with my approval"]];
+const READY=[["Фотосеты","Photo sets"],["Видео","Videos"],["Переписка","Chatting"],["Соцсети","Social media"],["Прямые эфиры","Live streams"]];
+const show=(value,list)=>String(value||"").split(", ").filter(Boolean).map(v=>{const f=list.find(x=>x[0]===v);return f?L(...f):v}).join(", ");
+const chips=(name,list,value)=>{const sel=String(value||"").split(", ");return `<div class="chips" data-chips="${name}">${list.map(([ru,en])=>`<button type="button" class="${sel.includes(ru)?"on":""}" data-v="${esc(ru)}">${esc(L(ru,en))}</button>`).join("")}</div>`};
+const picked=name=>[...document.querySelectorAll(`[data-chips="${name}"] .on`)].map(b=>b.dataset.v).join(", ");
+
+const view=h=>{$("#view").innerHTML=h};
+function nav(){
+  const n=$("#nav");if(!me||!me.role){n.hidden=true;return}n.hidden=false;
+  const items=[["home",me.role==="agency"?L("Каталог","Catalog"):L("Моя анкета","My profile")],["offers",L("Сделки","Deals")],["account",me.role==="agency"?L("Агентство","Agency"):L("Аккаунт","Account")]];
+  if(me.admin)items.push(["admin",L("Админ","Admin")]);
+  n.innerHTML=items.map(([id,t])=>`<button type="button" data-tab="${id}" class="${tab===id?"on":""}">${t}</button>`).join("");
+}
+async function render(){
+  clearInterval(timer);$("#lang").textContent=lang==="ru"?"EN":"RU";nav();
+  if(!me.role)return register();
+  window.scrollTo(0,0);
+  if(sub&&sub.type==="chat")return chat();
+  if(sub&&sub.type==="offer")return offerForm();
+  view(`<div class="card mut">${L("Загрузка…","Loading…")}</div>`);
+  await ({home:me.role==="agency"?catalog:profileForm,offers,account,admin:adminPage}[tab])();
+}
+
+function register(){
+  view(`<h2>${L("Кто вы?","Who are you?")}</h2>
+  <div class="row"><button type="button" class="${regRole==="model"?"p":""}" data-role="model">${L("Я модель","I am a model")}</button><button type="button" class="${regRole==="agency"?"p":""}" data-role="agency">${L("Я агентство","I am an agency")}</button></div>
+  <div class="card mut">${L("Это тестовая версия. Мы храним: ваш Telegram ID, анкету, предложения и сообщения. Личность пока не проверяется, поэтому не отправляйте документы, пароли и деньги. Удалить свои данные можно в любой момент.","This is a test version. We store your Telegram ID, profile, offers and messages. Identity is not verified yet, so never send documents, passwords or money. You can delete your data at any time.")}</div>
+  <label class="check"><input type="checkbox" id="adult">${L("Мне есть 18 лет, и я согласен(на) с этими условиями","I am 18 or older and I agree to these terms")}</label>
+  <div class="row"><button type="button" class="p" id="reg">${L("Продолжить","Continue")}</button></div>`);
+}
+
+async function profileForm(){
+  const p=me.profile||{},model=me.role==="model";
+  view(`<h2>${model?L("Моя анкета","My profile"):L("Профиль агентства","Agency profile")}</h2>
+  <form id="pf" class="card">
+  <label>${model?L("Имя или псевдоним","Name or nickname"):L("Название","Name")}</label><input name="name" maxlength="60" required value="${esc(p.name)}">
+  ${model?`<label>${L("Возраст","Age")}</label><input name="age" type="number" min="18" max="99" required value="${esc(p.age)}">
+  <label>${L("Желаемая доля агентства, %","Preferred agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(p.share??30)}">`:""}
+  <label>${L("О себе","About")}</label><textarea name="about" rows="3" maxlength="1000">${esc(p.about)}</textarea>
+  <label>${L("Языки","Languages")}</label>${chips("langs",LANGS,p.langs)}
+  ${model?`<label>${L("Мои границы","My limits")}</label>${chips("limits",LIMITS,p.limits)}<label>${L("Готова делать","I am ready to do")}</label>${chips("ready",READY,p.ready)}
+  <label class="check" style="margin-top:14px"><input type="checkbox" name="published" ${p.published?"checked":""}>${L("Показывать анкету проверенным агентствам","Show my profile to reviewed agencies")}</label>`
+  :`<label>${L("Сайт, канал или Telegram для проверки","Website, channel or Telegram for review")}</label><input name="ready" maxlength="300" required value="${esc(p.ready)}">`}
+  <div class="row"><button class="p">${L("Сохранить","Save")}</button></div></form>`);
+}
+
+async function catalog(){
+  me=await api("me");
+  if(!me.profile){tab="account";nav();return profileForm()}
+  if(!me.verified)return view(`<div class="card"><h2 class="warn">${L("Агентство на проверке","Agency under review")}</h2><p class="mut">${L("Каталог моделей откроется после одобрения. Вам придёт сообщение в боте.","The model catalog opens after approval. The bot will message you.")}</p></div>`);
+  const list=await api("catalog");
+  view(`<h2>${L("Модели","Models")}</h2>${list.length?list.map(m=>`<div class="card"><b>${esc(m.name)}, ${esc(m.age)}</b> <span class="mut">· ${L("личность не проверена","identity not verified")}</span>
+  <div class="mut">${esc(show(m.langs,LANGS))}</div><p>${esc(m.about)}</p><div class="mut">${L("Доля агентству","Agency share")}: ${esc(m.share)}%<br>${L("Границы","Limits")}: ${esc(show(m.limits,LIMITS))||"—"}<br>${L("Готова делать","Ready to")}: ${esc(show(m.ready,READY))||"—"}</div>
+  <div class="row"><button type="button" class="p" data-offer="${esc(m.user_id)}" data-name="${esc(m.name)}" data-share="${esc(m.share)}">${L("Предложить","Send offer")}</button></div></div>`).join(""):`<div class="card mut">${L("Пока нет анкет.","No profiles yet.")}</div>`}`);
+}
+function offerForm(){
+  view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${L("Предложение для","Offer to")} ${esc(sub.name)}</h2>
+  <form id="of" class="card"><label>${L("Доля агентства, %","Agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(sub.share)}">
+  <label>${L("Выход из договора, дней","Exit notice, days")}</label><input name="days" type="number" min="1" max="90" required value="14">
+  <label>${L("Что вы предлагаете","What you offer")}</label><textarea name="body" rows="4" maxlength="1000" required></textarea>
+  <div class="row"><button class="p">${L("Отправить","Send")}</button></div></form>`);
+}
+
+const STATUS={new:["новое","new"],counter:["встречные условия","counter offer"],accepted:["принято","accepted"],declined:["отклонено","declined"]};
+async function offers(){
+  const list=await api("offers"),model=me.role==="model";
+  view(`<h2>${L("Сделки","Deals")}</h2>${list.length?list.map(o=>{const can=model?o.status==="new":o.status==="counter";return `<div class="card">
+  <b>${esc(model?o.agency_name||L("Агентство","Agency"):o.model_name||L("Модель","Model"))}</b> <span class="${o.status==="accepted"?"ok":"warn"}">· ${L(...STATUS[o.status])}</span>
+  ${model?`<div class="mut">${o.agency_verified?`<span class="ok">${L("агентство проверено","agency reviewed")}</span>`:`<span class="warn">${L("агентство не проверено","agency not reviewed")}</span>`}<br>${esc(o.agency_about)}<br>${esc(o.agency_site)}</div>`:""}
+  <p>${esc(o.body)}</p><div class="mut">${L("Доля агентству","Agency share")}: ${esc(o.share)}% · ${L("выход за","exit in")} ${esc(o.days)} ${L("дн.","days")}</div>
+  ${o.status==="counter"?`<div class="warn">${L("Условия модели","Model's terms")}: ${esc(o.counter_share)}%, ${esc(o.counter_days)} ${L("дн.","days")}. ${esc(o.counter_note)}</div>`:""}
+  <div class="row">${can?`<button type="button" class="p" data-respond="accept" data-id="${o.id}">${L("Принять","Accept")}</button><button type="button" data-respond="decline" data-id="${o.id}">${L("Отклонить","Decline")}</button>`:""}
+  ${can&&model?`<button type="button" data-counter="${o.id}">${L("Свои условия","Counter")}</button>`:""}
+  ${o.status==="accepted"?`<button type="button" class="p" data-chat="${o.id}" data-name="${esc(model?o.agency_name:o.model_name)}">${L("Открыть чат","Open chat")}</button>`:""}
+  <button type="button" data-report="${o.id}">${L("Пожаловаться","Report")}</button></div>
+  <form data-cf="${o.id}" hidden><label>${L("Доля агентства, %","Agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(o.share)}"><label>${L("Выход, дней","Exit, days")}</label><input name="days" type="number" min="1" max="90" required value="${esc(o.days)}"><label>${L("Комментарий","Comment")}</label><input name="note" maxlength="500"><div class="row"><button class="p">${L("Отправить","Send")}</button></div></form>
+  <form data-rf="${o.id}" hidden><label>${L("Что случилось?","What happened?")}</label><input name="reason" maxlength="500" required><div class="row"><button>${L("Отправить жалобу","Send report")}</button></div></form></div>`}).join(""):`<div class="card mut">${L("Пока нет предложений.","No offers yet.")}</div>`}`);
+}
+
+async function chat(){
+  const id=sub.id;
+  view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${esc(sub.name)}</h2><div class="mut">${L("Не отправляйте пароли, документы и деньги вперёд.","Never send passwords, documents or money upfront.")}</div><div id="log"></div>
+  <form class="send" id="sf"><input name="body" maxlength="2000" autocomplete="off" required placeholder="${L("Сообщение","Message")}"><button class="p">→</button></form>`);
+  let last="";
+  sub.load=async()=>{const m=await api("messages",{offer_id:id});const h=m.map(x=>`<div class="msg ${x.mine?"me":""}">${esc(x.body)}</div>`).join("");if(h!==last&&$("#log")){last=h;$("#log").innerHTML=h;window.scrollTo(0,document.body.scrollHeight)}};
+  timer=setInterval(()=>{if(!document.hidden)sub&&sub.load&&sub.load().catch(()=>{})},5000);
+  await sub.load();
+}
+
+async function account(){
+  if(me.role==="agency")await profileForm();else view(`<h2>${L("Аккаунт","Account")}</h2>`);
+  $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
+}
+async function adminPage(){
+  const d=await api("admin_list");
+  view(`<h2>${L("Агентства","Agencies")}</h2>${d.agencies.length?d.agencies.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="${a.users.blocked?"warn":a.users.verified?"ok":"warn"}">· ${a.users.blocked?L("заблокировано","blocked"):a.users.verified?L("одобрено","approved"):L("ждёт проверки","waiting")}</span><p>${esc(a.about)}</p><div class="mut">${esc(a.ready)}</div>
+  <div class="row"><button type="button" class="p" data-set="verified" data-val="${!a.users.verified}" data-uid="${a.user_id}">${a.users.verified?L("Отозвать одобрение","Revoke approval"):L("Одобрить","Approve")}</button><button type="button" data-set="blocked" data-val="${!a.users.blocked}" data-uid="${a.user_id}">${a.users.blocked?L("Разблокировать","Unblock"):L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Пока никого.","Nobody yet.")}</div>`}
+  <h2>${L("Жалобы","Reports")}</h2>${d.reports.length?d.reports.map(r=>`<div class="card">${L("На","About")}: <b>${esc(r.target_name||"?")}</b><p>${esc(r.reason)}</p><div class="row"><button type="button" data-set="blocked" data-val="true" data-uid="${r.target_id}">${L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Жалоб нет.","No reports.")}</div>`}`);
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.closest("[data-chips]"))return b.classList.toggle("on");
+  if(b.id==="lang"){lang=lang==="ru"?"en":"ru";try{localStorage.setItem("onlyme_lang",lang)}catch(x){}return run(render)}
+  if(d.role){regRole=d.role;const c=$("#adult").checked;register();$("#adult").checked=c;return}
+  if(b.id==="reg")return run(async()=>{if(!$("#adult").checked)return toast(L("Подтвердите, что вам есть 18 лет.","Confirm that you are 18+."));await api("register",{role:regRole,lang,adult:true});me=await api("me");tab=regRole==="agency"?"account":"home";await render()});
+  if(d.tab){tab=d.tab;sub=null;return run(render)}
+  if("back" in d){sub=null;return run(render)}
+  if(d.offer){sub={type:"offer",id:d.offer,name:d.name,share:d.share};return run(render)}
+  if(d.chat){sub={type:"chat",id:+d.chat,name:d.name};return run(render)}
+  if(d.counter){const f=$(`[data-cf="${d.counter}"]`);f.hidden=!f.hidden;return}
+  if(d.report){const f=$(`[data-rf="${d.report}"]`);f.hidden=!f.hidden;return}
+  if(d.respond){b.disabled=true;return run(async()=>{try{await api("respond",{offer_id:+d.id,decision:d.respond})}finally{await offers()}})}
+  if(d.set){b.disabled=true;return run(async()=>{await api("admin_set",{user_id:d.uid,field:d.set,value:d.val==="true"});await adminPage()})}
+  if(b.id==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L("Нажмите ещё раз: удалить навсегда","Tap again to delete forever");return}
+    return run(async()=>{await api("delete_me");me=await api("me");tab="home";sub=null;await render();toast(L("Данные удалены.","Data deleted."))})}
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector("button:not([type=button])");btn.disabled=true;
+  run(async()=>{
+    if(f.id==="pf"){await api("save_profile",{...v,age:+v.age,share:+v.share,langs:picked("langs"),limits:picked("limits"),ready:me.role==="model"?picked("ready"):v.ready,published:!!v.published});me=await api("me");toast(L("Сохранено.","Saved."));await render()}
+    else if(f.id==="of"){await api("send_offer",{model_id:sub.id,share:+v.share,days:+v.days,body:v.body});sub=null;tab="offers";await render();toast(L("Предложение отправлено.","Offer sent."))}
+    else if(f.id==="sf"){await api("send_message",{offer_id:sub.id,body:v.body});f.reset();await sub.load()}
+    else if(f.dataset.cf){await api("respond",{offer_id:+f.dataset.cf,decision:"counter",share:+v.share,days:+v.days,note:v.note});await offers()}
+    else if(f.dataset.rf){await api("report",{offer_id:+f.dataset.rf,reason:v.reason});f.hidden=true;f.reset();toast(L("Жалоба отправлена.","Report sent."))}
+  }).finally(()=>btn.disabled=false);
+});
+(async()=>{
+  if(!tg||!tg.initData)return view(`<div class="card">${L("Откройте приложение через кнопку меню бота в Telegram.","Open the app with the bot's menu button in Telegram.")}</div>`);
+  tg.ready();tg.expand();
+  try{me=await api("me");await render()}catch(e){view(`<div class="card">${esc(e.message)}</div>`)}
+})();
+</script>
+</body>
+</html>
