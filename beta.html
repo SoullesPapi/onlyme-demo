@@ -172,7 +172,7 @@ async function catalog(){
   me=await api("me");
   if(!me.profile){tab="account";nav();return profileForm()}
   if(!me.verified)return view(`<div class="card"><h2 class="warn">${L("Агентство на проверке","Agency under review")}</h2><p class="mut">${L("Каталог моделей откроется после одобрения. Вам придёт сообщение в боте.","The model catalog opens after approval. The bot will message you.")}</p></div>`);
-  if(!me.billing.active)return view(payCard());
+  if(!me.billing.active){await loadRate();return view(payCard())}
   const list=await api("catalog");
   view(`<div class="banner"><b>${L("Найдите модель, которой подходят ваши условия","Find a model your terms suit")}</b><span class="mut">${L("У каждой свои границы и желаемая доля. Чат открывается только после согласия.","Each has her own limits and preferred share. Chat opens only after consent.")}</span></div>
   ${list.length?`<div class="grid">${list.map(m=>`<div class="card"><div class="shot">${m.photo_urls.length?`<div class="scroll">${m.photo_urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:`<div class="none">${LOGO()}</div>`}<div class="who"><b>${esc(m.name)}, ${esc(m.age)}</b><span>${esc(show(m.langs,LANGS))}</span></div></div>
@@ -180,8 +180,22 @@ async function catalog(){
   <button type="button" class="p" data-offer="${esc(m.user_id)}" data-name="${esc(m.name)}" data-share="${esc(m.share)}">${L("Предложить","Send offer")}</button></div></div>`).join("")}</div>`:`<div class="card mut">${L("Пока нет анкет.","No profiles yet.")}</div>`}`);
 }
 const day=d=>new Date(d).toLocaleDateString(lang==="ru"?"ru-RU":"en-GB");
-const usdNote=u=>u?` (≈ $${esc(u)})`:"";
-const payCard=()=>`<div class="card"><h2>${L("Подписка агентства","Agency subscription")}</h2><p class="mut">${L("Каталог моделей и отправка предложений. 30 дней, продлевается автоматически, отменить можно в настройках Telegram. Ваши прежние сделки и чаты открыты и без подписки.","The model catalog and sending offers. 30 days, renews automatically, cancel it in Telegram settings. Your existing deals and chats stay open without it.")}</p><div class="row"><button type="button" class="p" id="pay">${L("Оплатить","Pay")} ${esc(me.billing.price)} ⭐${usdNote(me.billing.usd)}</button></div>${me.billing.usd?`<p class="mut">${L("Сумма в долларах примерная: она зависит от того, где куплены Stars. Stars можно купить картой в Telegram или через @PremiumBot.","The dollar amount is approximate and depends on where you buy Stars. You can buy Stars by card in Telegram or via @PremiumBot.")}</p>`:""}</div>`;
+// ≈0,02 $ за Star при покупке картой в приложении (цена в Fragment ниже)
+const STAR_USD=0.02;
+// страну определяем по часовому поясу устройства, никуда её не отправляем
+const ZONES={AZN:"Asia/Baku",RUB:"Europe/Moscow Europe/Kaliningrad Europe/Samara Europe/Volgograd Asia/Yekaterinburg Asia/Omsk Asia/Novosibirsk Asia/Krasnoyarsk Asia/Irkutsk Asia/Yakutsk Asia/Vladivostok",UAH:"Europe/Kyiv Europe/Kiev",BYN:"Europe/Minsk",KZT:"Asia/Almaty Asia/Aqtobe Asia/Aqtau Asia/Atyrau Asia/Oral Asia/Qostanay Asia/Qyzylorda",UZS:"Asia/Tashkent Asia/Samarkand",KGS:"Asia/Bishkek",TJS:"Asia/Dushanbe",TMT:"Asia/Ashgabat",AMD:"Asia/Yerevan",GEL:"Asia/Tbilisi",TRY:"Europe/Istanbul",AED:"Asia/Dubai",SAR:"Asia/Riyadh",ILS:"Asia/Jerusalem",INR:"Asia/Kolkata Asia/Calcutta",THB:"Asia/Bangkok",IDR:"Asia/Jakarta",VND:"Asia/Ho_Chi_Minh Asia/Saigon",PHP:"Asia/Manila",MYR:"Asia/Kuala_Lumpur",SGD:"Asia/Singapore",HKD:"Asia/Hong_Kong",CNY:"Asia/Shanghai",JPY:"Asia/Tokyo",KRW:"Asia/Seoul",GBP:"Europe/London",CHF:"Europe/Zurich",PLN:"Europe/Warsaw",CZK:"Europe/Prague",HUF:"Europe/Budapest",RON:"Europe/Bucharest",BGN:"",MDL:"Europe/Chisinau",RSD:"Europe/Belgrade",SEK:"Europe/Stockholm",NOK:"Europe/Oslo",DKK:"Europe/Copenhagen",EUR:"Europe/Berlin Europe/Paris Europe/Madrid Europe/Rome Europe/Amsterdam Europe/Brussels Europe/Vienna Europe/Lisbon Europe/Dublin Europe/Athens Europe/Helsinki Europe/Tallinn Europe/Riga Europe/Vilnius Europe/Bratislava Europe/Ljubljana Europe/Zagreb Europe/Sofia Europe/Luxembourg Europe/Malta Asia/Nicosia",CAD:"America/Toronto America/Vancouver America/Edmonton America/Winnipeg America/Halifax",MXN:"America/Mexico_City",BRL:"America/Sao_Paulo",ARS:"America/Argentina/Buenos_Aires America/Buenos_Aires",COP:"America/Bogota",EGP:"Africa/Cairo",ZAR:"Africa/Johannesburg",NGN:"Africa/Lagos",AUD:"Australia/Sydney Australia/Melbourne Australia/Brisbane Australia/Perth Australia/Adelaide",NZD:"Pacific/Auckland"};
+let CUR="";try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone;CUR=Object.keys(ZONES).find(c=>ZONES[c].split(" ").includes(z))||""}catch(e){}
+let fx=0;
+async function loadRate(){
+  if(!CUR||fx)return;
+  for(const u of ["https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.min.json","https://latest.currency-api.pages.dev/v1/currencies/usd.min.json"]){
+    try{const r=(await (await fetch(u,{signal:AbortSignal.timeout(4000)})).json()).usd[CUR.toLowerCase()];if(r>0){fx=r;return}}catch(e){}
+  }
+}
+const money=(v,c)=>new Intl.NumberFormat(lang==="ru"?"ru-RU":"en-US",{style:"currency",currency:c,currencyDisplay:"narrowSymbol",minimumFractionDigits:0,maximumFractionDigits:v<100?2:0}).format(v);
+const usdOf=stars=>+me.billing.usd||stars*STAR_USD;
+const priceNote=stars=>{const u=usdOf(stars);return ` (≈ ${money(u,"USD")}${fx?" · "+money(u*fx,CUR):""})`};
+const payCard=()=>`<div class="card"><h2>${L("Подписка агентства","Agency subscription")}</h2><p class="mut">${L("Каталог моделей и отправка предложений. 30 дней, продлевается автоматически, отменить можно в настройках Telegram. Ваши прежние сделки и чаты открыты и без подписки.","The model catalog and sending offers. 30 days, renews automatically, cancel it in Telegram settings. Your existing deals and chats stay open without it.")}</p><div class="row"><button type="button" class="p" id="pay">${L("Оплатить","Pay")} ${esc(me.billing.price)} ⭐${priceNote(me.billing.price)}</button></div><p class="mut">${L("Суммы в деньгах примерные: цена зависит от страны и способа покупки Stars. Stars можно купить картой в Telegram или через @PremiumBot.","Money amounts are approximate: the price depends on your country and how you buy Stars. You can buy Stars by card in Telegram or via @PremiumBot.")}</p></div>`;
 function offerForm(){
   view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${L("Предложение для","Offer to")} ${esc(sub.name)}</h2>
   <form id="of" class="card"><label>${L("Доля агентства, %","Agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(sub.share)}">
@@ -239,15 +253,17 @@ async function loadContract(id){
 async function account(){
   if(me.role==="agency")await profileForm();else view(`<h2>${L("Аккаунт","Account")}</h2>`);
   const bl=me.billing;
+  if(me.role==="agency"&&bl.paid&&!bl.active)await loadRate();
   if(me.role==="agency"&&bl.paid)$("#view").insertAdjacentHTML("beforeend",bl.until&&Date.parse(bl.until)>Date.now()?`<div class="card mut"><span class="ok">${L("Подписка до","Subscribed until")} ${day(bl.until)}</span></div>`:me.verified&&!bl.active?payCard():"");
   $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
 }
 async function adminPage(){
   const d=await api("admin_list");pending=d.photos;
-  const s=d.billing;
+  const s=d.billing;await loadRate();
   view(`<h2>${L("Подписка","Subscription")}</h2><div class="card"><b>${s.paid?`<span class="warn">${L("Платный режим включён","Paid mode is on")}</span>`:`<span class="ok">${L("Сейчас всё бесплатно","Everything is free now")}</span>`}</b>
   <label>${L("Цена за 30 дней, Stars","Price per 30 days, Stars")}</label><input id="price" type="number" min="1" max="10000" value="${esc(s.price)}">
-  <label>${L("Примерная цена в $ (необязательно)","Approximate price in $ (optional)")}</label><input id="usd" inputmode="decimal" maxlength="7" value="${esc(s.usd??"")}">
+  <label>${L("Цена в $ (пусто: посчитается сама)","Price in $ (empty: calculated automatically)")}</label><input id="usd" inputmode="decimal" maxlength="7" value="${esc(s.usd??"")}">
+  <p class="mut">${esc(s.price)} ⭐ ≈ ${money(+s.usd||s.price*STAR_USD,"USD")}${fx?" · "+money((+s.usd||s.price*STAR_USD)*fx,CUR):""}</p>
   <div class="row"><button type="button" class="p" data-paid="${!s.paid}">${s.paid?L("Сделать бесплатным","Make it free"):L("Включить оплату","Turn payments on")}</button><button type="button" data-paid="${s.paid}">${L("Сохранить цену","Save price")}</button></div></div>
   ${d.payments.map(p=>`<div class="card"><b>${esc(p.name||"?")}</b> · ${esc(p.stars)} ⭐ · ${day(p.paid_at)}${p.refunded?` · <span class="warn">${L("возвращено","refunded")}</span>`:`<div class="row"><button type="button" data-refund="${esc(p.charge_id)}">${L("Вернуть Stars","Refund")}</button></div>`}</div>`).join("")}
   <h2>${L("Агентства","Agencies")}</h2>${d.agencies.length?d.agencies.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="${a.users.blocked?"warn":a.users.verified?"ok":"warn"}">· ${a.users.blocked?L("заблокировано","blocked"):a.users.verified?L("одобрено","approved"):L("ждёт проверки","waiting")}</span><p>${esc(a.about)}</p><div class="mut">${esc(a.ready)}</div>
