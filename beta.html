@@ -142,7 +142,8 @@ function register(){
   view(`<h2>${L("Кто вы?","Who are you?")}</h2>
   <div class="roles"><button type="button" class="${regRole==="model"?"on":""}" data-role="model">${ico("model")}<b>${L("Я модель","I am a model")}</b>${L("Получаю предложения и решаю сама","I get offers and decide myself")}</button><button type="button" class="${regRole==="agency"?"on":""}" data-role="agency">${ico("agency")}<b>${L("Я агентство","I am an agency")}</b>${L("Ищу моделей и предлагаю условия","I find models and offer terms")}</button></div>
   <div class="card mut">${L("Это тестовая версия. Мы храним: ваш Telegram ID, анкету, предложения и сообщения. Модели проходят проверку личности через Didit. Не отправляйте другим пользователям документы, пароли и деньги. Удалить свои данные можно в любой момент.","This is a test version. We store your Telegram ID, profile, offers and messages. Models verify their identity through Didit. Never send other users documents, passwords or money. You can delete your data at any time.")}</div>
-  <label class="check"><input type="checkbox" id="adult">${L("Мне есть 18 лет, и я согласен(на) с этими условиями","I am 18 or older and I agree to these terms")}</label>
+  <label class="check"><input type="checkbox" id="adult">${L("Мне есть 18 лет, я принимаю правила и политику конфиденциальности","I am 18 or older and accept the rules and privacy policy")}</label>
+  ${docLinks()}
   <div class="row"><button type="button" class="p" id="reg">${L("Продолжить","Continue")}</button></div>`);
 }
 
@@ -274,11 +275,43 @@ async function adminPage(){
 
 const sheet=h=>{$("#sheet").innerHTML=h+`<div class="row"><button type="button" data-close>${L("Закрыть","Close")}</button></div>`;$("#sheet").hidden=$("#shade").hidden=false};
 const closeSheet=()=>$("#sheet").hidden=$("#shade").hidden=true;
-function help(){const t=(h,x)=>`<h3>${h}</h3><p>${x}</p>`;sheet(`<h2>${L("Помощь и правила","Help and rules")}</h2>`
- +t(L("Правила","Rules"),L("Только с 18 лет. Только свои данные и фото, без наготы. Нельзя давить, обманывать и требовать деньги за вступление. За нарушения блокируем.","18+ only. Your own data and photos only, no nudity. No pressure, deception or joining fees. Violations get you blocked."))
- +t(L("Конфиденциальность","Privacy"),L("Храним ваш Telegram ID, анкету, фото, предложения, сообщения, договоры и жалобы на серверах Supabase в ЕС. Анкеты моделей видят одобренные агентства, переписку — участники сделки. Владелец сервиса имеет технический доступ к данным. Telegram ID другим пользователям не показывается. Документ и селфи моделей обрабатывает Didit по своей политике; мы получаем результат и возраст.","We store your Telegram ID, profile, photos, offers, messages and reports on Supabase servers in the EU. Reviewed agencies see model profiles; chats are visible to deal participants. The service owner has technical access to data. Your Telegram ID is not shown to other users. Models’ ID and selfie are processed by Didit under its own policy; we receive the result and age."))
- +t(L("Удаление","Deletion"),L("Кнопка «Удалить мои данные» в аккаунте стирает анкету, фото, сделки, переписку и договоры (копии PDF, уже присланные в Telegram, остаются в чатах).","“Delete my data” in your account erases your profile, photos, deals and chats."))
- +t(L("Безопасность","Safety"),L("Не отправляйте пароли, документы и деньги вперёд. О нарушении сообщите кнопкой «Пожаловаться» в сделке.","Never send passwords, documents or money upfront. Report violations with the “Report” button in a deal.")))}
+// Черновик: до запуска показать юристу. SUPPORT: контакт владельца, например "@username"
+const SUPPORT="";
+const DOCS={rules:{ru:["Правила",[
+["Кто может пользоваться","Только люди от 18 лет, по своей воле и от своего имени. Одна роль на аккаунт: модель или агентство. Модели проходят проверку личности, агентства проверяет владелец сервиса."],
+["Что такое OnlyMe","Площадка, где модели размещают анкеты, а агентства отправляют им предложения. OnlyMe не работодатель, не агент и не сторона ваших договоров и не гарантирует доход или честность другой стороны."],
+["Запрещено","Всё, что связано с людьми младше 18 лет. Принуждение, угрозы, обман, торговля людьми. Предложения интимных услуг и эскорта. Наготу и откровенные материалы в анкетах. Чужие фото и данные. Плату с моделей за вступление, обучение или размещение. Изъятие документов и паролей. Спам и сбор контактов. Всё, что запрещено законом вашей страны."],
+["Согласие","Модель вправе отказаться от любого задания и прекратить сотрудничество. Приложение не заставляет принимать предложения."],
+["Договор и расчёты","Договор из приложения является образцом, согласие в приложении не заменяет подписи. OnlyEscrow является отдельным сервисом со своими правилами, за него мы не отвечаем. Налоги каждая сторона платит сама."],
+["Подписка агентств","Если включён платный режим, подписка на 30 дней оплачивается в Telegram Stars и продлевается автоматически. Отменить можно в настройках Telegram. Вопросы об оплате и возврате: команда /paysupport в боте."],
+["Нарушения","Мы можем отклонить фото или заблокировать аккаунт. О нарушении сообщайте кнопкой «Пожаловаться» в сделке. При опасности обращайтесь в полицию."]]],
+en:["Rules",[
+["Who can use it","Only people aged 18 or older, acting voluntarily and for themselves. One role per account: model or agency. Models pass identity verification; the service owner reviews agencies."],
+["What OnlyMe is","A place where models post profiles and agencies send them offers. OnlyMe is not an employer, an agent or a party to your contracts, and does not guarantee income or the other side's honesty."],
+["Not allowed","Anything involving people under 18. Coercion, threats, deception, human trafficking. Offers of sexual or escort services. Nudity or explicit material in profiles. Other people's photos or data. Charging models to join, train or be listed. Taking documents or passwords. Spam and collecting contacts. Anything illegal where you live."],
+["Consent","A model may refuse any task and end the cooperation. The app never forces anyone to accept an offer."],
+["Contracts and money","The contract from the app is a sample; agreeing in the app does not replace signatures. OnlyEscrow is a separate service with its own rules, and we are not responsible for it. Each side pays its own taxes."],
+["Agency subscription","When paid mode is on, a 30-day subscription is paid in Telegram Stars and renews automatically. Cancel it in Telegram settings. Payment and refund questions: the /paysupport command in the bot."],
+["Violations","We may reject photos or block an account. Report violations with the “Report” button in a deal. If you are in danger, contact the police."]]]},
+privacy:{ru:["Конфиденциальность",[
+["Что мы храним","Telegram ID, язык, роль и отметку о возрасте; анкету и фото; предложения и сообщения; условия договоров и их PDF; жалобы; данные об оплате (сумма, дата, номер платежа); статус проверки личности, номер проверки и возраст."],
+["Проверка личности","Документ и селфи модель передаёт сервису Didit, он обрабатывает их по своей политике. Наш сервер получает результат проверки вместе с данными документа, но сохраняет только статус, номер проверки и возраст."],
+["Зачем","Чтобы приложение работало: анкеты, сделки, договоры, оплата, защита от несовершеннолетних и нарушителей. Рекламе и третьим лицам данные не продаём."],
+["Кто видит","Анкеты моделей видят одобренные агентства, фото после проверки. Переписку и договор видят участники сделки. Владелец сервиса имеет технический доступ к данным. Ваш Telegram ID другим пользователям не показывается."],
+["Где и через кого","Данные лежат на серверах Supabase в ЕС. Уведомления, договоры и оплата идут через Telegram. Страницу и файлы отдают GitHub, Google Fonts и jsDelivr (курсы валют): они видят технические данные соединения, например IP-адрес. Часовой пояс для выбора валюты остаётся на вашем устройстве."],
+["Сколько и удаление","Храним, пока вы не удалите аккаунт. Кнопка «Удалить мои данные» стирает анкету, фото, сделки, переписку, договоры и жалобы на вас. Остаются: записи об оплате, отправленные вами жалобы без вашего имени, копии PDF в чатах Telegram и данные у Didit."],
+["Ваши права","Вы можете попросить показать, исправить или удалить ваши данные, в том числе у Didit, и если аккаунт заблокирован."]]],
+en:["Privacy",[
+["What we store","Telegram ID, language, role and age confirmation; profile and photos; offers and messages; contract terms and PDFs; reports; payment data (amount, date, payment number); verification status, session number and age."],
+["Identity verification","A model gives the document and selfie to Didit, which processes them under its own policy. Our server receives the result together with the document data, but stores only the status, session number and age."],
+["Why","To run the app: profiles, deals, contracts, payments, and protection against minors and violators. We do not sell data to advertisers or anyone else."],
+["Who sees it","Approved agencies see model profiles, photos only after review. Chats and contracts are visible to the two sides of the deal. The service owner has technical access to the data. Your Telegram ID is not shown to other users."],
+["Where and through whom","Data is stored on Supabase servers in the EU. Notifications, contracts and payments go through Telegram. The page and files are served by GitHub, Google Fonts and jsDelivr (exchange rates): they see technical connection data such as your IP address. The time zone used to pick a currency stays on your device."],
+["How long, and deletion","We keep data until you delete your account. “Delete my data” erases your profile, photos, deals, chats, contracts and reports about you. What remains: payment records, reports you sent without your name, PDF copies in Telegram chats and data held by Didit."],
+["Your rights","You can ask to see, correct or delete your data, including at Didit, even if your account is blocked."]]]}};
+function doc(k){const [title,parts]=DOCS[k][lang];sheet(`<h2>${title}</h2><p class="mut">${L("Черновик от 30.12.2026","Draft of 30 Dec 2026")}</p>${parts.map(([h,x])=>`<h3>${h}</h3><p>${x}</p>`).join("")}<h3>${L("Контакт","Contact")}</h3><p>${SUPPORT?esc(SUPPORT):L("Будет указан до запуска.","Will be added before launch.")}</p>`)}
+const docLinks=()=>`<div class="row"><button type="button" data-doc="rules">${L("Правила","Rules")}</button><button type="button" data-doc="privacy">${L("Конфиденциальность","Privacy")}</button></div>`;
+function help(){sheet(`<h2>${L("Помощь и правила","Help and rules")}</h2><h3>${L("Безопасность","Safety")}</h3><p>${L("Не отправляйте пароли, документы и деньги вперёд. О нарушении сообщите кнопкой «Пожаловаться» в сделке.","Never send passwords, documents or money upfront. Report violations with the “Report” button in a deal.")}</p>${docLinks()}`)}
 async function addPhoto(file){
   const img=new Image(),url=URL.createObjectURL(file);
   try{img.src=url;await img.decode()}catch(e){throw new Error(L("Не удалось прочитать фото.","Cannot read the photo."))}
@@ -295,6 +328,7 @@ document.addEventListener("click",e=>{
   if(b.closest("[data-chips]"))return b.classList.toggle("on");
   if("close" in d)return closeSheet();
   if(b.id==="help")return help();
+  if(d.doc)return doc(d.doc);
   if(b.id==="kyc"){b.disabled=true;return run(async()=>{try{const r=await api("start_verification");tg.openLink?tg.openLink(r.url):window.open(r.url);me=await api("me");await render();toast(L("Пройдите проверку, вернитесь и нажмите «Обновить результат».","Finish the check, come back and tap “Refresh result”."))}finally{b.disabled=false}})}
   if(b.id==="kyccheck"){b.disabled=true;return run(async()=>{try{await api("check_verification")}finally{me=await api("me").catch(()=>me);await render()}})}
   if(b.id==="acc"){tab="account";sub=null;return run(render)}
