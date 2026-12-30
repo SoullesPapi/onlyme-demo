@@ -5,53 +5,103 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OnlyMe (тест)</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Great+Vibes&family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap">
 <style>
-:root{--bg:#0E0B0D;--card:#1A1417;--line:#35252D;--pink:#FF6FA8;--mut:#B7A5AD}
+:root{--bg:#0E0B0D;--ink:#F8EFF2;--mut:#B7A5AD;--line:#35292F;--acc:#FF8FBC;--on:#2A0A18;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0,#2b1220,var(--bg) 55%) fixed,var(--bg);color:#fff;font:15px/1.45 system-ui,sans-serif;padding:calc(12px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 14px 90px}
+body{margin:0;min-height:100vh;background:radial-gradient(70% 40% at 100% 0,#3D1630 0,transparent 100%),radial-gradient(60% 35% at 0 35%,#24173A 0,transparent 100%),var(--bg) fixed;color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding:calc(10px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 14px 96px}
 main,header{max-width:640px;margin:0 auto}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-h1{font:italic 600 30px/1 Georgia,serif;margin:0;background:linear-gradient(100deg,#fff 20%,#FF6FA8 70%,#C77DFF);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:4px}
-h2{font-size:19px;margin:6px 0 10px}
-.badge{font-size:11px;border:1px solid #8a6b2b;color:#FFDA8A;border-radius:99px;padding:2px 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
-.mut{color:var(--mut);font-size:13px}
-.ok{color:#3FE0A0}.warn{color:#FFDA8A}
-label{display:block;margin:12px 0 4px;font-size:13px;color:var(--mut)}
-input,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:#120E10;color:#fff;font:inherit}
-input[type=checkbox]{width:auto;margin:3px 8px 0 0}
-.check{display:flex;align-items:flex-start;color:#fff;font-size:14px}
-button{font:inherit;font-weight:600;font-size:14px;border-radius:99px;border:1px solid var(--line);background:#221A1E;color:#fff;padding:9px 16px;cursor:pointer}
-button.p{background:linear-gradient(90deg,#FF8FB8,#FF6FA8,#D77BF0);border:0;color:#2a0b18}
+header{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:34px}
+header>svg{width:92px;height:83px;overflow:visible}
+.wm{margin:0;font:italic 600 52px/1.05 "Cormorant Garamond","Playfair Display",serif;padding:0 6px;white-space:nowrap;background:linear-gradient(100deg,#fff 10%,#FFB3D1 45%,#FF6FA8 70%,#C77DFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sig{font-family:"Great Vibes",cursive;font-style:normal;font-weight:400;margin-left:4px}
+.tag{font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:var(--mut);padding-left:.5em;margin-bottom:8px}
+.tools{position:absolute;right:0;top:0;display:flex;gap:6px}
+.demo{position:absolute;left:0;top:6px;font-size:11px;border:1px solid #8a6b2b;color:#FFDA8A;border-radius:99px;padding:2px 9px}
+body.app header{flex-direction:row;justify-content:flex-start;gap:8px;padding:0 0 4px}
+body.app header>svg{width:40px;height:36px}body.app .wm{font-size:30px}body.app .tag{display:none}
+body.app .tools{top:4px}body.app .demo{position:static;font-size:10px;padding:1px 7px}
+@media(max-width:400px){body.app .demo{display:none}}
+h2{font:600 24px/1.2 "Playfair Display",serif;margin:12px 0 8px}
+.card{background:linear-gradient(160deg,#241B22,#171216);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow-wrap:anywhere;animation:up .35s ease both}
+.mut{color:var(--mut);font-size:13px}.ok{color:#3FE0A0}.warn{color:#FFDA8A}
+label{display:block;margin:14px 0 5px;font-size:13px;color:var(--mut)}
+input,textarea{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#120E10;color:var(--ink);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+input[type=checkbox]{width:auto;margin:3px 8px 0 0;accent-color:#FF6FA8}
+.check{display:flex;align-items:flex-start;color:var(--ink);font-size:14px}
+button,.btn{font:600 14px Inter,system-ui,sans-serif;border:1px solid var(--line);background:#1A1518;color:var(--ink);border-radius:99px;padding:9px 16px;cursor:pointer;transition:transform .15s,box-shadow .2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:scale(.94)}
+button.p{background:linear-gradient(135deg,#FF9EC4,#FF6FA8 55%,#D98BFF);border-color:transparent;color:var(--on);box-shadow:0 6px 20px rgba(255,111,168,.35)}
 button:disabled{opacity:.5}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{font-weight:500;font-size:13px;padding:6px 12px}
-.chips button.on{background:#4a1d34;border-color:var(--pink)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:#140F12;border-top:1px solid var(--line);padding:8px 6px calc(8px + var(--tg-safe-area-inset-bottom,0px))}
-nav button{border:0;background:none;color:var(--mut);flex:1;max-width:150px}
-nav button.on{color:var(--pink)}
-.msg{max-width:82%;padding:9px 13px;border-radius:16px;margin:6px 0;background:#221A1E;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
-.msg.me{margin-left:auto;background:linear-gradient(90deg,#FF8FB8,#FF6FA8);color:#2a0b18}
+button svg,.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:36px;height:36px;padding:0;color:var(--acc);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font-weight:400;font-size:13px;padding:7px 12px}.chips button.on{background:#4a1d34;border-color:var(--acc)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roles button{flex-direction:column;border-radius:18px;padding:18px 10px;font-weight:400;font-size:12px;color:var(--mut)}.roles b{font-size:15px;color:var(--ink)}.roles button.on{border-color:var(--acc);background:#3a1a2c;box-shadow:0 6px 20px rgba(255,111,168,.25)}
+.roles svg{width:30px;height:30px;color:var(--acc)}
+.banner{border:1px solid #5A3346;border-radius:22px;padding:16px;margin:12px 0;background:linear-gradient(120deg,#3a1526,#24173A)}.banner b{display:block;font:600 19px/1.25 "Playfair Display",serif;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid .card{margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.shot{position:relative;aspect-ratio:3/4;background:linear-gradient(150deg,#5a2a47,#2a1c46)}
+.shot .scroll{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.shot img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.shot .none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.55}.shot .none svg{width:60%;height:auto}
+.shot .who{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 8px;background:linear-gradient(transparent,rgba(10,6,9,.88));pointer-events:none}.who b{display:block}.who span{font-size:11px;color:#E6D6DD}
+.info{padding:10px;font-size:13px;flex:1;display:flex;flex-direction:column;gap:6px}.info .lim{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut)}
+.info button{width:100%;margin-top:auto}
+.pill{align-self:flex-start;background:#3a1a2c;color:var(--acc);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:600}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumbs>div{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:1px dashed #5A3346;display:flex;align-items:center;justify-content:center}
+.thumbs img{width:100%;height:100%;object-fit:cover}.thumbs .x{position:absolute;right:4px;top:4px;width:28px;height:28px;padding:0;background:rgba(14,11,13,.8)}
+.thumbs label{margin:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--acc);cursor:pointer}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;background:rgba(26,21,24,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
+nav[hidden]{display:none}
+nav button{flex:1;max-width:150px;flex-direction:column;gap:3px;border:0;background:none;font-size:11px;font-weight:400;color:var(--mut);padding:6px 0}nav button.on{color:var(--acc)}
+.msg{max-width:82%;padding:10px 14px;border-radius:18px;margin:6px 0;background:#221A1E;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
+.msg.me{margin-left:auto;background:linear-gradient(135deg,#FF9EC4,#FF6FA8);color:var(--on)}
 form.send{display:flex;gap:8px;margin-top:10px}
-#toast{position:fixed;left:14px;right:14px;bottom:76px;margin:0 auto;max-width:420px;background:#fff;color:#1a1014;border-radius:14px;padding:11px 14px;text-align:center;display:none;z-index:5}
+#shade{position:fixed;inset:0;z-index:6;background:rgba(0,0,0,.6)}#sheet{position:fixed;z-index:7;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;margin:0 auto;max-width:640px;background:#1A1518;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 18px 28px}
+#sheet h3{margin:14px 0 4px;font-size:15px}#sheet p{margin:4px 0;color:var(--mut);font-size:13px}
+#shade[hidden],#sheet[hidden]{display:none}
+#toast{position:fixed;left:14px;right:14px;bottom:80px;margin:0 auto;max-width:420px;background:#fff;color:#1a1014;border-radius:14px;padding:11px 14px;text-align:center;display:none;z-index:8}
+@media(min-width:900px){
+ body.app{padding-left:250px;padding-bottom:24px}
+ body.app nav{top:0;right:auto;width:220px;flex-direction:column;justify-content:flex-start;gap:6px;padding:90px 12px;border:0;border-right:1px solid var(--line)}
+ body.app nav button{flex:none;max-width:none;flex-direction:row;justify-content:flex-start;gap:10px;font-size:14px;padding:11px 14px;border-radius:14px}body.app nav button.on{background:#3a1a2c}
+ body.app header,body.app main{max-width:960px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ main>form.card,main>.card,#log,form.send{max-width:720px;margin-left:auto;margin-right:auto}
+}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes fall{to{transform:translateY(105vh) rotate(260deg);opacity:.2}}@keyframes float{to{transform:translate(-40px,40px)}}
+#splash{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3a1526,#0E0B0D 65%);animation:spOut .5s ease 2.3s forwards}
+#splash.go{animation:spOut .25s ease forwards}
+#splash .sl{overflow:visible;animation:beat .6s ease 1.35s}
+#splash .wl{transform-box:fill-box;transform-origin:100% 50%;animation:wing .9s cubic-bezier(.2,1.4,.4,1) .15s both}
+#splash .halo{animation:halo .6s cubic-bezier(.2,1.5,.4,1) .9s both}
+#splash .wm{font:italic 600 56px/1.05 "Cormorant Garamond","Playfair Display",serif;padding:0 8px;background:linear-gradient(100deg,#fff 10%,#FFB3D1 45%,#FF6FA8 70%,#C77DFF);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:14px;animation:up .6s ease 1.1s both}
+#splash .tag{display:block!important;animation:up .6s ease 1.35s both}
+@keyframes wing{from{opacity:0;transform:scaleX(.05) rotate(25deg)}to{opacity:1;transform:none}}
+@keyframes halo{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:none}}
+@keyframes beat{40%{transform:scale(1.08)}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important;animation-delay:0s!important}#splash{animation-delay:.8s!important}}
 </style>
 </head>
 <body>
-<header><h1>OnlyMe</h1><span><span class="badge">ТЕСТ · 18+</span> <button id="lang" type="button">EN</button></span></header>
+<div id="splash" aria-hidden="true"><svg width="190" height="171" class="sl" viewBox="0 0 200 180" role="img" aria-label="Логотип OnlyMe: сердце из крыльев с нимбом"><defs><linearGradient id="om2" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="180" y2="170"><stop stop-color="#FFD3E4"/><stop offset=".5" stop-color="#FF6FA8"/><stop offset="1" stop-color="#C77DFF"/></linearGradient></defs><path class="wl" d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om2)"/><g transform="translate(200 0) scale(-1 1)"><path class="wl" d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om2)"/></g><ellipse class="halo" cx="100" cy="20" rx="30" ry="8" fill="none" stroke="#F3C87A" stroke-width="5"/></svg><div class="wm">Only<span class="sig">Me</span></div><div class="tag">твои правила</div></div><script>{const s=document.getElementById("splash");if(s){s.onclick=()=>s.classList.add("go");s.addEventListener("animationend",e=>{if(e.target===s)s.remove()})}}</script>
+<header><span class="demo">ТЕСТ · 18+</span><svg viewBox="0 0 200 180" role="img" aria-label="Логотип OnlyMe: сердце из крыльев с нимбом"><defs><linearGradient id="om" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="180" y2="170"><stop stop-color="#FFD3E4"/><stop offset=".5" stop-color="#FF6FA8"/><stop offset="1" stop-color="#C77DFF"/></linearGradient></defs><path d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om)"/><g transform="translate(200 0) scale(-1 1)"><path d="M97 62C86 34 52 24 30 40 6 58 10 94 34 118c18 19 42 32 63 50-4-14-12-22-24-30 10 0 17 1 24 5-6-16-19-25-37-31 13-3 25-2 37 3-9-17-25-26-45-27 14-8 31-7 45 3z" fill="url(#om)"/></g><ellipse cx="100" cy="20" rx="30" ry="8" fill="none" stroke="#F3C87A" stroke-width="5"/></svg><h1 class="wm">Only<span class="sig">Me</span></h1><div class="tag">твои правила</div><div class="tools"><button type="button" class="ib" id="help" aria-label="Помощь и правила"><svg viewBox="0 0 24 24"><path d="M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.500 2-2.500 3.500M12 17h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg></button><button type="button" class="ib" id="acc" aria-label="Мой аккаунт"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0"/></svg></button><button type="button" class="ib" id="lang">EN</button></div></header>
 <main id="view"><div class="card">…</div></main>
 <nav id="nav" hidden></nav>
+<div id="shade" hidden></div><div id="sheet" role="dialog" aria-modal="true" hidden></div>
 <div id="toast" role="status"></div>
 <script>
 const API="https://ienkgxpbxqotvivqlwtm.supabase.co/functions/v1/api";
 const tg=window.Telegram&&Telegram.WebApp;
 let lang="ru";try{lang=localStorage.getItem("onlyme_lang")||((tg&&tg.initDataUnsafe.user||{}).language_code==="en"?"en":"ru")}catch(e){}
-let me=null,tab="home",sub=null,timer=0,regRole="model";
+let pending=[],me=null,tab="home",sub=null,timer=0,regRole="model";
 const L=(ru,en)=>lang==="en"?en:ru;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",3200)}
-const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],profile_required:["Сначала заполните профиль агентства.","Fill in your agency profile first."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."]};
+const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],profile_required:["Сначала заполните профиль.","Fill in your profile first."],photo_limit:["Не больше 3 фото.","3 photos maximum."],bad_photo:["Это фото не подходит. Выберите другое.","This photo cannot be used. Pick another."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."]};
 const why=c=>ERR[c]?L(...ERR[c]):L("Что-то пошло не так. Попробуйте ещё раз.","Something went wrong. Try again.");
 async function api(action,data={}){
   let j;try{j=await (await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,action,initData:tg.initData})})).json()}catch(e){throw new Error(L("Нет связи с сервером.","Cannot reach the server."))}
@@ -60,9 +110,12 @@ async function api(action,data={}){
 }
 const run=async f=>{try{await f()}catch(e){toast(e.message)}};
 
+const IC={home:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",offers:"M5 4h14v17H5zM9 13l2 2 4-5",account:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0",admin:"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",model:"M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-6 15-6 16 0",agency:"M4 8h16v12H4zM9 8V4h6v4"};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const LOGO=()=>document.querySelector("header>svg").outerHTML.replace(/ id="om"/,"").replace('role="img"','aria-hidden="true"');
 const LANGS=[["Русский","Russian"],["Английский","English"],["Турецкий","Turkish"],["Немецкий","German"],["Французский","French"],["Испанский","Spanish"]];
-const LIMITS=[["Без показа лица","No face"],["Без личных встреч","No in-person meetings"],["Без видеозвонков","No video calls"],["Без прямых эфиров","No live streams"],["Контент только с моего одобрения","Content only with my approval"]];
-const READY=[["Фотосеты","Photo sets"],["Видео","Videos"],["Переписка","Chatting"],["Соцсети","Social media"],["Прямые эфиры","Live streams"]];
+const LIMITS=[["Без откровенного контента","No explicit content"],["Без показа лица","No face"],["Без контента с партнёрами","No partner content"],["Без переезда","No relocation"],["Без личных встреч","No in-person meetings"],["Без видеозвонков","No video calls"],["Без прямых эфиров","No live streams"],["Контент только с моего одобрения","Content only with my approval"]];
+const READY=[["Фотосеты","Photo sets"],["Видео","Videos"],["Переписка","Chatting"],["Соцсети","Social media"],["Кастом после моего одобрения","Custom after my approval"],["Прямые эфиры","Live streams"]];
 const show=(value,list)=>String(value||"").split(", ").filter(Boolean).map(v=>{const f=list.find(x=>x[0]===v);return f?L(...f):v}).join(", ");
 const chips=(name,list,value)=>{const sel=String(value||"").split(", ");return `<div class="chips" data-chips="${name}">${list.map(([ru,en])=>`<button type="button" class="${sel.includes(ru)?"on":""}" data-v="${esc(ru)}">${esc(L(ru,en))}</button>`).join("")}</div>`};
 const picked=name=>[...document.querySelectorAll(`[data-chips="${name}"] .on`)].map(b=>b.dataset.v).join(", ");
@@ -72,10 +125,10 @@ function nav(){
   const n=$("#nav");if(!me||!me.role){n.hidden=true;return}n.hidden=false;
   const items=[["home",me.role==="agency"?L("Каталог","Catalog"):L("Моя анкета","My profile")],["offers",L("Сделки","Deals")],["account",me.role==="agency"?L("Агентство","Agency"):L("Аккаунт","Account")]];
   if(me.admin)items.push(["admin",L("Админ","Admin")]);
-  n.innerHTML=items.map(([id,t])=>`<button type="button" data-tab="${id}" class="${tab===id?"on":""}">${t}</button>`).join("");
+  n.innerHTML=items.map(([id,t])=>`<button type="button" data-tab="${id}" class="${tab===id?"on":""}">${ico(id)}${t}</button>`).join("");
 }
 async function render(){
-  clearInterval(timer);$("#lang").textContent=lang==="ru"?"EN":"RU";nav();
+  clearInterval(timer);$("#lang").textContent=lang==="ru"?"EN":"RU";document.documentElement.lang=lang;$(".demo").textContent=L("ТЕСТ · 18+","TEST · 18+");$(".tag").textContent=L("твои правила","your rules");document.body.classList.toggle("app",!!me.role);$("#acc").hidden=!me.role;nav();
   if(!me.role)return register();
   window.scrollTo(0,0);
   if(sub&&sub.type==="chat")return chat();
@@ -86,7 +139,7 @@ async function render(){
 
 function register(){
   view(`<h2>${L("Кто вы?","Who are you?")}</h2>
-  <div class="row"><button type="button" class="${regRole==="model"?"p":""}" data-role="model">${L("Я модель","I am a model")}</button><button type="button" class="${regRole==="agency"?"p":""}" data-role="agency">${L("Я агентство","I am an agency")}</button></div>
+  <div class="roles"><button type="button" class="${regRole==="model"?"on":""}" data-role="model">${ico("model")}<b>${L("Я модель","I am a model")}</b>${L("Получаю предложения и решаю сама","I get offers and decide myself")}</button><button type="button" class="${regRole==="agency"?"on":""}" data-role="agency">${ico("agency")}<b>${L("Я агентство","I am an agency")}</b>${L("Ищу моделей и предлагаю условия","I find models and offer terms")}</button></div>
   <div class="card mut">${L("Это тестовая версия. Мы храним: ваш Telegram ID, анкету, предложения и сообщения. Личность пока не проверяется, поэтому не отправляйте документы, пароли и деньги. Удалить свои данные можно в любой момент.","This is a test version. We store your Telegram ID, profile, offers and messages. Identity is not verified yet, so never send documents, passwords or money. You can delete your data at any time.")}</div>
   <label class="check"><input type="checkbox" id="adult">${L("Мне есть 18 лет, и я согласен(на) с этими условиями","I am 18 or older and I agree to these terms")}</label>
   <div class="row"><button type="button" class="p" id="reg">${L("Продолжить","Continue")}</button></div>`);
@@ -95,6 +148,8 @@ function register(){
 async function profileForm(){
   const p=me.profile||{},model=me.role==="model";
   view(`<h2>${model?L("Моя анкета","My profile"):L("Профиль агентства","Agency profile")}</h2>
+  ${model?`<div class="card">${me.profile?`<div class="thumbs">${p.photo_urls.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" class="x" data-rm="${i}" aria-label="${L("Удалить фото","Delete photo")}">✕</button></div>`).join("")}${p.photo_urls.length<3?`<div><label>+<input type="file" id="file" accept="image/*" hidden></label></div>`:""}</div>
+  <p class="mut">${p.photo_urls.length?(p.photos_ok?`<span class="ok">${L("Фото одобрены, их видят проверенные агентства.","Photos approved: reviewed agencies can see them.")}</span>`:`<span class="warn">${L("Фото на проверке, агентства их пока не видят.","Photos are under review, agencies cannot see them yet.")}</span>`):L("До 3 фото.","Up to 3 photos.")} ${L("Только ваши фото, без наготы. Помните: агентство может сделать скриншот.","Only your own photos, no nudity. Remember: an agency can take a screenshot.")}</p>`:`<span class="mut">${L("Сначала сохраните анкету, потом добавьте фото.","Save your profile first, then add photos.")}</span>`}</div>`:""}
   <form id="pf" class="card">
   <label>${model?L("Имя или псевдоним","Name or nickname"):L("Название","Name")}</label><input name="name" maxlength="60" required value="${esc(p.name)}">
   ${model?`<label>${L("Возраст","Age")}</label><input name="age" type="number" min="18" max="99" required value="${esc(p.age)}">
@@ -112,9 +167,10 @@ async function catalog(){
   if(!me.profile){tab="account";nav();return profileForm()}
   if(!me.verified)return view(`<div class="card"><h2 class="warn">${L("Агентство на проверке","Agency under review")}</h2><p class="mut">${L("Каталог моделей откроется после одобрения. Вам придёт сообщение в боте.","The model catalog opens after approval. The bot will message you.")}</p></div>`);
   const list=await api("catalog");
-  view(`<h2>${L("Модели","Models")}</h2>${list.length?list.map(m=>`<div class="card"><b>${esc(m.name)}, ${esc(m.age)}</b> <span class="mut">· ${L("личность не проверена","identity not verified")}</span>
-  <div class="mut">${esc(show(m.langs,LANGS))}</div><p>${esc(m.about)}</p><div class="mut">${L("Доля агентству","Agency share")}: ${esc(m.share)}%<br>${L("Границы","Limits")}: ${esc(show(m.limits,LIMITS))||"—"}<br>${L("Готова делать","Ready to")}: ${esc(show(m.ready,READY))||"—"}</div>
-  <div class="row"><button type="button" class="p" data-offer="${esc(m.user_id)}" data-name="${esc(m.name)}" data-share="${esc(m.share)}">${L("Предложить","Send offer")}</button></div></div>`).join(""):`<div class="card mut">${L("Пока нет анкет.","No profiles yet.")}</div>`}`);
+  view(`<div class="banner"><b>${L("Найдите модель, которой подходят ваши условия","Find a model your terms suit")}</b><span class="mut">${L("У каждой свои границы и желаемая доля. Чат открывается только после согласия.","Each has her own limits and preferred share. Chat opens only after consent.")}</span></div>
+  ${list.length?`<div class="grid">${list.map(m=>`<div class="card"><div class="shot">${m.photo_urls.length?`<div class="scroll">${m.photo_urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:`<div class="none">${LOGO()}</div>`}<div class="who"><b>${esc(m.name)}, ${esc(m.age)}</b><span>${esc(show(m.langs,LANGS))}</span></div></div>
+  <div class="info"><span class="pill">${L("доля","share")} ${esc(m.share)}%</span><span class="warn" style="font-size:11px">${L("личность не проверена","identity not verified")}</span>${m.about?`<div class="lim">${esc(m.about)}</div>`:""}<div class="lim">${L("Границы","Limits")}: ${esc(show(m.limits,LIMITS))||"—"}</div><div class="lim">${L("Готова","Ready")}: ${esc(show(m.ready,READY))||"—"}</div>
+  <button type="button" class="p" data-offer="${esc(m.user_id)}" data-name="${esc(m.name)}" data-share="${esc(m.share)}">${L("Предложить","Send offer")}</button></div></div>`).join("")}</div>`:`<div class="card mut">${L("Пока нет анкет.","No profiles yet.")}</div>`}`);
 }
 function offerForm(){
   view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${L("Предложение для","Offer to")} ${esc(sub.name)}</h2>
@@ -135,6 +191,7 @@ async function offers(){
   <div class="row">${can?`<button type="button" class="p" data-respond="accept" data-id="${o.id}">${L("Принять","Accept")}</button><button type="button" data-respond="decline" data-id="${o.id}">${L("Отклонить","Decline")}</button>`:""}
   ${can&&model?`<button type="button" data-counter="${o.id}">${L("Свои условия","Counter")}</button>`:""}
   ${o.status==="accepted"?`<button type="button" class="p" data-chat="${o.id}" data-name="${esc(model?o.agency_name:o.model_name)}">${L("Открыть чат","Open chat")}</button>`:""}
+  ${o.status==="accepted"?`<a class="btn" href="https://t.me/onlyescrow_bot" data-escrow>${L("Сделка с гарантом","Escrow deal")}</a>`:""}
   <button type="button" data-report="${o.id}">${L("Пожаловаться","Report")}</button></div>
   <form data-cf="${o.id}" hidden><label>${L("Доля агентства, %","Agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(o.share)}"><label>${L("Выход, дней","Exit, days")}</label><input name="days" type="number" min="1" max="90" required value="${esc(o.days)}"><label>${L("Комментарий","Comment")}</label><input name="note" maxlength="500"><div class="row"><button class="p">${L("Отправить","Send")}</button></div></form>
   <form data-rf="${o.id}" hidden><label>${L("Что случилось?","What happened?")}</label><input name="reason" maxlength="500" required><div class="row"><button>${L("Отправить жалобу","Send report")}</button></div></form></div>`}).join(""):`<div class="card mut">${L("Пока нет предложений.","No offers yet.")}</div>`}`);
@@ -155,15 +212,39 @@ async function account(){
   $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
 }
 async function adminPage(){
-  const d=await api("admin_list");
+  const d=await api("admin_list");pending=d.photos;
   view(`<h2>${L("Агентства","Agencies")}</h2>${d.agencies.length?d.agencies.map(a=>`<div class="card"><b>${esc(a.name)}</b> <span class="${a.users.blocked?"warn":a.users.verified?"ok":"warn"}">· ${a.users.blocked?L("заблокировано","blocked"):a.users.verified?L("одобрено","approved"):L("ждёт проверки","waiting")}</span><p>${esc(a.about)}</p><div class="mut">${esc(a.ready)}</div>
   <div class="row"><button type="button" class="p" data-set="verified" data-val="${!a.users.verified}" data-uid="${a.user_id}">${a.users.verified?L("Отозвать одобрение","Revoke approval"):L("Одобрить","Approve")}</button><button type="button" data-set="blocked" data-val="${!a.users.blocked}" data-uid="${a.user_id}">${a.users.blocked?L("Разблокировать","Unblock"):L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Пока никого.","Nobody yet.")}</div>`}
+  <h2>${L("Фото на проверке","Photos to review")}</h2>${d.photos.length?d.photos.map((x,i)=>`<div class="card"><b>${esc(x.name)}, ${esc(x.age)}</b><div class="thumbs" style="margin-top:8px">${x.urls.map(u=>`<div><img src="${esc(u)}" alt=""></div>`).join("")}</div><div class="row"><button type="button" class="p" data-photos="${i}" data-val="true">${L("Одобрить","Approve")}</button><button type="button" data-photos="${i}" data-val="false">${L("Отклонить и удалить","Reject and delete")}</button></div></div>`).join(""):`<div class="card mut">${L("Нет новых фото.","No new photos.")}</div>`}
   <h2>${L("Жалобы","Reports")}</h2>${d.reports.length?d.reports.map(r=>`<div class="card">${L("На","About")}: <b>${esc(r.target_name||"?")}</b><p>${esc(r.reason)}</p><div class="row"><button type="button" data-set="blocked" data-val="true" data-uid="${r.target_id}">${L("Заблокировать","Block")}</button></div></div>`).join(""):`<div class="card mut">${L("Жалоб нет.","No reports.")}</div>`}`);
 }
 
+const sheet=h=>{$("#sheet").innerHTML=h+`<div class="row"><button type="button" data-close>${L("Закрыть","Close")}</button></div>`;$("#sheet").hidden=$("#shade").hidden=false};
+const closeSheet=()=>$("#sheet").hidden=$("#shade").hidden=true;
+function help(){const t=(h,x)=>`<h3>${h}</h3><p>${x}</p>`;sheet(`<h2>${L("Помощь и правила","Help and rules")}</h2>`
+ +t(L("Правила","Rules"),L("Только с 18 лет. Только свои данные и фото, без наготы. Нельзя давить, обманывать и требовать деньги за вступление. За нарушения блокируем.","18+ only. Your own data and photos only, no nudity. No pressure, deception or joining fees. Violations get you blocked."))
+ +t(L("Конфиденциальность","Privacy"),L("Храним ваш Telegram ID, анкету, фото, предложения, сообщения и жалобы на серверах Supabase в ЕС. Анкеты моделей видят одобренные агентства, переписку — участники сделки. Владелец сервиса имеет технический доступ к данным. Telegram ID другим пользователям не показывается.","We store your Telegram ID, profile, photos, offers, messages and reports on Supabase servers in the EU. Reviewed agencies see model profiles; chats are visible to deal participants. The service owner has technical access to data. Your Telegram ID is not shown to other users."))
+ +t(L("Удаление","Deletion"),L("Кнопка «Удалить мои данные» в аккаунте стирает анкету, фото, сделки и переписку.","“Delete my data” in your account erases your profile, photos, deals and chats."))
+ +t(L("Безопасность","Safety"),L("Не отправляйте пароли, документы и деньги вперёд. О нарушении сообщите кнопкой «Пожаловаться» в сделке.","Never send passwords, documents or money upfront. Report violations with the “Report” button in a deal.")))}
+async function addPhoto(file){
+  const img=new Image(),url=URL.createObjectURL(file);
+  try{img.src=url;await img.decode()}catch(e){throw new Error(L("Не удалось прочитать фото.","Cannot read the photo."))}
+  const k=Math.min(1,1080/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  toast(L("Загружаю фото…","Uploading…"));
+  await api("add_photo",{data:c.toDataURL("image/jpeg",.8).split(",")[1]});me=await api("me");await render();
+}
+document.addEventListener("change",e=>{if(e.target.id==="file"&&e.target.files[0])run(()=>addPhoto(e.target.files[0]))});
 document.addEventListener("click",e=>{
+  if(e.target.id==="shade")return closeSheet();
+  const a=e.target.closest("[data-escrow]");if(a&&tg.openTelegramLink){e.preventDefault();return tg.openTelegramLink(a.href)}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(b.closest("[data-chips]"))return b.classList.toggle("on");
+  if("close" in d)return closeSheet();
+  if(b.id==="help")return help();
+  if(b.id==="acc"){tab="account";sub=null;return run(render)}
+  if(d.rm){b.disabled=true;return run(async()=>{await api("remove_photo",{index:+d.rm});me=await api("me");await render()})}
+  if(d.photos){b.disabled=true;const x=pending[+d.photos];return run(async()=>{try{await api("admin_set",{user_id:x.user_id,field:"photos_ok",value:d.val==="true",paths:x.paths})}finally{await adminPage()}})}
   if(b.id==="lang"){lang=lang==="ru"?"en":"ru";try{localStorage.setItem("onlyme_lang",lang)}catch(x){}return run(render)}
   if(d.role){regRole=d.role;const c=$("#adult").checked;register();$("#adult").checked=c;return}
   if(b.id==="reg")return run(async()=>{if(!$("#adult").checked)return toast(L("Подтвердите, что вам есть 18 лет.","Confirm that you are 18+."));await api("register",{role:regRole,lang,adult:true});me=await api("me");tab=regRole==="agency"?"account":"home";await render()});
