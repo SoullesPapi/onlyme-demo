@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OnlyMe: проверка связи с сервером</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{margin:0;padding:24px 16px;background:#0E0B0D;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center}#r{margin-top:24px;padding:16px;border-radius:16px;background:#1d1519;white-space:pre-line}</style>
+</head>
+<body>
+<h2>Проверка связи</h2>
+<div id="r">Проверяю…</div>
+<script>
+const out=t=>document.getElementById("r").textContent=t;
+const WHY={bad_signature:"Токен бота не совпадает. Проверьте секрет BOT_TOKEN.",not_configured:"Сервер не видит секрет BOT_TOKEN.",expired:"Сессия устарела. Закройте окно и откройте снова."};
+(async()=>{
+  const tg=window.Telegram&&Telegram.WebApp;
+  if(!tg||!tg.initData)return out("Откройте эту страницу через кнопку меню бота в Telegram.");
+  tg.ready();tg.expand();
+  try{
+    const res=await fetch("https://ienkgxpbxqotvivqlwtm.supabase.co/functions/v1/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"me",initData:tg.initData})});
+    const j=await res.json();
+    out(j.ok?"✅ Всё работает!\nСервер узнал вас через Telegram.":"❌ "+(WHY[j.error]||"Ошибка: "+j.error));
+  }catch(e){out("❌ Сервер не отвечает.")}
+})();
+</script>
+</body>
+</html>
