@@ -55,6 +55,7 @@ button svg,.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-
 nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;background:rgba(26,21,24,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px max(6px,env(safe-area-inset-bottom),var(--tg-safe-area-inset-bottom,0px))}
 nav[hidden]{display:none}
 nav button{flex:1;max-width:150px;flex-direction:column;gap:3px;border:0;background:none;font-size:11px;font-weight:400;color:var(--mut);padding:6px 0}nav button.on{color:var(--acc)}
+.ctlist{display:grid;gap:8px;margin-top:10px}details summary{cursor:pointer;margin-top:10px}
 .msg{max-width:82%;padding:10px 14px;border-radius:18px;margin:6px 0;background:#221A1E;white-space:pre-wrap;overflow-wrap:anywhere;width:fit-content}
 .msg.me{margin-left:auto;background:linear-gradient(135deg,#FF9EC4,#FF6FA8);color:var(--on)}
 form.send{display:flex;gap:8px;margin-top:10px}
@@ -101,7 +102,7 @@ const L=(ru,en)=>lang==="en"?en:ru;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",3200)}
-const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],underage:["Сервис только для взрослых. Аккаунт заблокирован.","Adults only. The account is blocked."],kyc_off:["Проверка пока не настроена.","Verification is not set up yet."],kyc_error:["Сервис проверки не отвечает. Попробуйте позже.","The verification service is not responding. Try later."],profile_required:["Сначала заполните профиль.","Fill in your profile first."],photo_limit:["Не больше 3 фото.","3 photos maximum."],bad_photo:["Это фото не подходит. Выберите другое.","This photo cannot be used. Pick another."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."]};
+const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],underage:["Сервис только для взрослых. Аккаунт заблокирован.","Adults only. The account is blocked."],kyc_off:["Проверка пока не настроена.","Verification is not set up yet."],kyc_error:["Сервис проверки не отвечает. Попробуйте позже.","The verification service is not responding. Try later."],profile_required:["Сначала заполните профиль.","Fill in your profile first."],photo_limit:["Не больше 3 фото.","3 photos maximum."],bad_photo:["Это фото не подходит. Выберите другое.","This photo cannot be used. Pick another."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."],outdated:["Условия уже изменились. Откройте чат заново.","The terms have changed. Reopen the chat."]};
 const why=c=>ERR[c]?L(...ERR[c]):L("Что-то пошло не так. Попробуйте ещё раз.","Something went wrong. Try again.");
 async function api(action,data={}){
   let j;try{j=await (await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,action,initData:tg.initData})})).json()}catch(e){throw new Error(L("Нет связи с сервером.","Cannot reach the server."))}
@@ -204,14 +205,33 @@ async function offers(){
 
 async function chat(){
   const id=sub.id;
-  view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${esc(sub.name)}</h2><div class="mut">${L("Не отправляйте пароли, документы и деньги вперёд.","Never send passwords, documents or money upfront.")}</div><div id="log"></div>
+  view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${esc(sub.name)}</h2><div class="mut">${L("Не отправляйте пароли, документы и деньги вперёд.","Never send passwords, documents or money upfront.")}</div><div id="contract"></div><div id="log"></div>
   <form class="send" id="sf"><input name="body" maxlength="2000" autocomplete="off" required placeholder="${L("Сообщение","Message")}"><button class="p">→</button></form>`);
   let last="";
-  sub.load=async()=>{const m=await api("messages",{offer_id:id});const h=m.map(x=>`<div class="msg ${x.mine?"me":""}">${esc(x.body)}</div>`).join("");if(h!==last&&$("#log")){last=h;$("#log").innerHTML=h;window.scrollTo(0,document.body.scrollHeight)}};
+  contractShown="";
+  sub.load=async()=>{loadContract(id).catch(()=>{});const m=await api("messages",{offer_id:id});const h=m.map(x=>`<div class="msg ${x.mine?"me":""}">${esc(x.body)}</div>`).join("");if(h!==last&&$("#log")){last=h;$("#log").innerHTML=h;window.scrollTo(0,document.body.scrollHeight)}};
   timer=setInterval(()=>{if(!document.hidden)sub&&sub.load&&sub.load().catch(()=>{})},5000);
   await sub.load();
 }
 
+let contractShown="",contractData=null;
+const FIELDS=[["share","Доля агентства, %","Agency share, %",0,100],["months","Срок договора, месяцев","Term, months",1,36],["notice","Уведомить об уходе за, дней","Exit notice, days",1,90],["payout","Выплата после отчёта, дней","Payout after report, days",1,60],
+  ["services","Услуги агентства","Agency services"],["platforms","Площадки","Platforms"],["content","Какой контент даёт модель","Content the model provides"],["limits","Границы модели","Model's boundaries"],["amount","Сумма этапа через гаранта (с валютой)","Escrow stage amount (with currency)"],["stage","Что значит «этап выполнен»","When the stage counts as done"]];
+async function loadContract(id){
+  const d=await api("contract_get",{offer_id:id}),box=$("#contract");if(!box||!sub||sub.id!==id)return;
+  const key=JSON.stringify(d.contract)+lang;if(key===contractShown)return;
+  // пока человек заполняет форму, не затираем введённое
+  if($("#ctf")&&!$("#ctf").hidden){if(!$("#ctwarn").textContent&&d.contract&&d.contract.version!==contractData.contract?.version)$("#ctwarn").textContent=L("Вторая сторона изменила условия. Откройте чат заново.","The other side changed the terms. Reopen the chat.");return}
+  contractShown=key;contractData=d;
+  const c=d.contract,t=c?c.terms:{share:d.defaults.share,months:3,notice:d.defaults.notice,payout:7,limits:d.defaults.limits};
+  const list=c?`<div class="ctlist">${FIELDS.filter(f=>String(t[f[0]]??"")!=="").map(f=>`<div><span class="mut">${L(f[1],f[2])}</span><br>${esc(t[f[0]])}</div>`).join("")}</div>`:"";
+  const head=!c?L("Заполните условия, вторая сторона их проверит. Когда согласны обе, PDF появится здесь и придёт в Telegram.","Fill in the terms for the other side to check. Once both agree, the PDF appears here and arrives in Telegram.")
+    :c.status==="agreed"?`<span class="ok">${L("Согласован обеими сторонами","Agreed by both sides")}</span>`:c.mine?L("Условия отправлены. Ждём ответа второй стороны.","Terms sent. Waiting for the other side."):`<span class="warn">${L("Вам прислали условия. Проверьте их.","You received terms. Check them.")}</span>`;
+  box.innerHTML=`<div class="card"><b>${L("Договор","Contract")}</b><div class="mut">${head}</div>
+  ${c&&c.status==="agreed"?`<div class="row"><button type="button" class="p" id="ctpdf">${L("Открыть PDF","Open PDF")}</button></div><details><summary>${L("Условия","Terms")}</summary>${list}</details>`
+  :`${list}<div class="row">${c&&!c.mine?`<button type="button" class="p" data-agree="${c.version}">${L("Согласен","Agree")}</button>`:""}<button type="button" id="ctedit">${c?L("Изменить условия","Change terms"):L("Оформить договор","Create contract")}</button></div>
+  <form id="ctf" hidden>${FIELDS.map(f=>`<label>${L(f[1],f[2])}</label><input name="${f[0]}" ${f.length>3?`type="number" min="${f[3]}" max="${f[4]}" required`:`maxlength="${f[0]==="limits"?500:200}"`} value="${esc(t[f[0]]??"")}">`).join("")}<div class="mut">${L("PDF составляется на русском. Паспортные данные сюда не вписывайте: в PDF для них есть пустые строки.","The PDF is in Russian. Don't enter ID details here: the PDF has blank lines for them.")}</div><div class="warn" id="ctwarn"></div><div class="row"><button class="p">${L("Отправить на согласование","Send for approval")}</button></div></form>`}</div>`;
+}
 async function account(){
   if(me.role==="agency")await profileForm();else view(`<h2>${L("Аккаунт","Account")}</h2>`);
   $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
@@ -228,8 +248,8 @@ const sheet=h=>{$("#sheet").innerHTML=h+`<div class="row"><button type="button" 
 const closeSheet=()=>$("#sheet").hidden=$("#shade").hidden=true;
 function help(){const t=(h,x)=>`<h3>${h}</h3><p>${x}</p>`;sheet(`<h2>${L("Помощь и правила","Help and rules")}</h2>`
  +t(L("Правила","Rules"),L("Только с 18 лет. Только свои данные и фото, без наготы. Нельзя давить, обманывать и требовать деньги за вступление. За нарушения блокируем.","18+ only. Your own data and photos only, no nudity. No pressure, deception or joining fees. Violations get you blocked."))
- +t(L("Конфиденциальность","Privacy"),L("Храним ваш Telegram ID, анкету, фото, предложения, сообщения и жалобы на серверах Supabase в ЕС. Анкеты моделей видят одобренные агентства, переписку — участники сделки. Владелец сервиса имеет технический доступ к данным. Telegram ID другим пользователям не показывается. Документ и селфи моделей обрабатывает Didit по своей политике; мы получаем результат и возраст.","We store your Telegram ID, profile, photos, offers, messages and reports on Supabase servers in the EU. Reviewed agencies see model profiles; chats are visible to deal participants. The service owner has technical access to data. Your Telegram ID is not shown to other users. Models’ ID and selfie are processed by Didit under its own policy; we receive the result and age."))
- +t(L("Удаление","Deletion"),L("Кнопка «Удалить мои данные» в аккаунте стирает анкету, фото, сделки и переписку.","“Delete my data” in your account erases your profile, photos, deals and chats."))
+ +t(L("Конфиденциальность","Privacy"),L("Храним ваш Telegram ID, анкету, фото, предложения, сообщения, договоры и жалобы на серверах Supabase в ЕС. Анкеты моделей видят одобренные агентства, переписку — участники сделки. Владелец сервиса имеет технический доступ к данным. Telegram ID другим пользователям не показывается. Документ и селфи моделей обрабатывает Didit по своей политике; мы получаем результат и возраст.","We store your Telegram ID, profile, photos, offers, messages and reports on Supabase servers in the EU. Reviewed agencies see model profiles; chats are visible to deal participants. The service owner has technical access to data. Your Telegram ID is not shown to other users. Models’ ID and selfie are processed by Didit under its own policy; we receive the result and age."))
+ +t(L("Удаление","Deletion"),L("Кнопка «Удалить мои данные» в аккаунте стирает анкету, фото, сделки, переписку и договоры (копии PDF, уже присланные в Telegram, остаются в чатах).","“Delete my data” in your account erases your profile, photos, deals and chats."))
  +t(L("Безопасность","Safety"),L("Не отправляйте пароли, документы и деньги вперёд. О нарушении сообщите кнопкой «Пожаловаться» в сделке.","Never send passwords, documents or money upfront. Report violations with the “Report” button in a deal.")))}
 async function addPhoto(file){
   const img=new Image(),url=URL.createObjectURL(file);
@@ -255,6 +275,9 @@ document.addEventListener("click",e=>{
   if(b.id==="lang"){lang=lang==="ru"?"en":"ru";try{localStorage.setItem("onlyme_lang",lang)}catch(x){}return run(render)}
   if(d.role){regRole=d.role;const c=$("#adult").checked;register();$("#adult").checked=c;return}
   if(b.id==="reg")return run(async()=>{if(!$("#adult").checked)return toast(L("Подтвердите, что вам есть 18 лет.","Confirm that you are 18+."));await api("register",{role:regRole,lang,adult:true});me=await api("me");tab=regRole==="agency"?"account":"home";await render()});
+  if(b.id==="ctedit"){$("#ctf").hidden=!$("#ctf").hidden;return}
+  if(b.id==="ctpdf"){b.disabled=true;return run(async()=>{try{const r=await api("contract_file",{offer_id:sub.id});tg.openLink?tg.openLink(r.url):window.open(r.url)}finally{b.disabled=false}})}
+  if(d.agree){b.disabled=true;return run(async()=>{const id=sub.id;try{await api("contract_agree",{offer_id:id,version:+d.agree});toast(L("Договор готов.","The contract is ready."))}finally{contractShown="";await loadContract(id)}})}
   if(d.tab){tab=d.tab;sub=null;return run(render)}
   if("back" in d){sub=null;return run(render)}
   if(d.offer){sub={type:"offer",id:d.offer,name:d.name,share:d.share};return run(render)}
@@ -271,6 +294,7 @@ document.addEventListener("submit",e=>{
   run(async()=>{
     if(f.id==="pf"){await api("save_profile",{...v,age:+v.age,share:+v.share,langs:picked("langs"),limits:picked("limits"),ready:me.role==="model"?picked("ready"):v.ready,published:!!v.published});me=await api("me");toast(L("Сохранено.","Saved."));await render()}
     else if(f.id==="of"){await api("send_offer",{model_id:sub.id,share:+v.share,days:+v.days,body:v.body});sub=null;tab="offers";await render();toast(L("Предложение отправлено.","Offer sent."))}
+    else if(f.id==="ctf"){const id=sub.id;await api("contract_save",{offer_id:id,version:contractData.contract?.version||0,terms:v});f.hidden=true;contractShown="";await loadContract(id);toast(L("Отправлено.","Sent."))}
     else if(f.id==="sf"){await api("send_message",{offer_id:sub.id,body:v.body});f.reset();await sub.load()}
     else if(f.dataset.cf){await api("respond",{offer_id:+f.dataset.cf,decision:"counter",share:+v.share,days:+v.days,note:v.note});await offers()}
     else if(f.dataset.rf){await api("report",{offer_id:+f.dataset.rf,reason:v.reason});f.hidden=true;f.reset();toast(L("Жалоба отправлена.","Report sent."))}
