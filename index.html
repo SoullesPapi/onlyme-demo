@@ -658,8 +658,8 @@ body.app .composer{bottom:12px}
 body.app .toast{left:254px;right:24px;bottom:32px}
 body.app #view>.toast{max-width:520px!important;margin:auto!important}
 body.app #view>.nt{display:block;max-width:720px;margin:8px auto}
-body.app #view>.card:has(.st){grid-column:1/-1}
-body.app #view>.dc:not(.dc~.dc):not(:has(~.dc)){grid-column:1/-1;justify-self:center;width:100%;max-width:600px}
+body.app #view:has(>.tl)>.card:has(.st){grid-column:1/-1}
+body.app #view>.dc:not(.dc~.dc):not(:has(~.dc)){grid-column:1/-1;width:100%}
 body.app #cardimg{max-width:420px;margin:0 auto}
 body:not(.app) main{zoom:1.15}
 /* меню «?» и «Мой аккаунт» открываются под значком */
