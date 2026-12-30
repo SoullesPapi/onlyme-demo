@@ -244,17 +244,6 @@ button.erow:active{transform:none;opacity:.8}
 button.fill{align-self:flex-start;font-size:12px;padding:5px 12px;margin:8px 0 0;border-style:dashed;border-color:var(--acc);color:var(--acc);background:transparent}
 </style>
 <style>
-/* широкий экран (компьютер) */
-@media (min-width:860px){
-main{max-width:1080px}
-#view{max-width:640px;margin:auto}
-#view:has(#list){max-width:none}
-#view:has(#list)>.srch,#view:has(#list)>.tour,#view:has(#list)>.flt{max-width:640px;margin-left:auto;margin-right:auto}
-#list{grid-template-columns:repeat(auto-fill,minmax(230px,280px));justify-content:center}
-.media{height:300px}
-nav{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
-.hero.intro,.hero.pickrole{max-width:520px;margin-left:auto;margin-right:auto}
-}
 html.tgfs body{padding-top:0}
 </style>
 <main>
@@ -391,7 +380,7 @@ function render(){
  else if(tab==="msg"){const d=myDeals().find(x=>x.id===open&&x.status==="принято");
   if(d){const nm=role==="model"?d.agency:(item(d.iid)?.name||"удалено");h+=`<div class="chead"><div class="ct"><button type="button" data-back="1" aria-label="Все чаты">‹</button><span class="av">${esc(first(nm))}</span><div class="dn"><b>${esc(nm)}</b><small>${role==="model"?esc(d.contact):"Чат по принятой сделке"}</small></div></div>${canEsc(d)?`<button type="button" class="erow" data-escrow="1">${SHIELD}<b>Сделка с гарантом</b><i>›</i></button>`:""}</div><div class="safe">Не отправляйте пароли, деньги вперёд и документы.</div><div class="chat">${(d.msgs||[]).map(m=>`<div class="b ${(m.r||"agency")===role?"me":""}">${esc(m.t??m)}${m.at?`<small>${m.at}</small>`:""}</div>${RISK.test(m.t??m)?`<div class="warn" role="alert">⚠ Осторожно: в сообщении речь о паролях, оплате вперёд или документах. Не отправляйте их в чате.</div>`:""}`).join("")||`<div class="mut">Напишите первое сообщение.</div>`}</div><form id="cf" class="composer">${quickSay(d)}${field("m","Сообщение",'required placeholder="Сообщение" aria-label="Сообщение"',draft)}<div class="row"><button class="p">Отправить</button></div></form>`}
   else h+=myDeals().filter(x=>x.status==="принято").map(x=>{const n=role==="model"?x.agency:(item(x.iid)?.name||"удалено"),l=x.msgs?.at(-1);return `<button type="button" class="rcard chatrow" data-chat="${x.id}"><span class="av">${esc(first(n))}</span><span><b>${esc(n)}</b><small>${l?esc(l.t??l):"Напишите первое сообщение."}</small></span><i>›</i></button>`}).join("")||empty(role==="model"?"Чат открывается после принятого предложения.":"Чат открывается после принятой сделки.",role==="model"?"К предложениям":"К сделкам",'data-t="deal"')}
- else if(tab==="set")h+=mode+fbBtn()+`<div class="card"><b>Мои настройки</b><div class="mut">Для моделей бесплатно.</div></div><div class="card"><b>Заблокированные</b>${db.blocked.map((a,i)=>`<div class="row">${esc(a)} <button data-unblock="${i}">Разблокировать</button></div>`).join("")||`<div class="mut">Никого</div>`}</div>`;
+ else if(tab==="set")h+=mode+fbBtn()+`<div class="card"><b>Заблокированные</b>${db.blocked.map((a,i)=>`<div class="row">${esc(a)} <button data-unblock="${i}">Разблокировать</button></div>`).join("")||`<div class="mut">Никого</div>`}</div>`;
  else{const m=role==="model";if(!m)h+=`<div class="card"><b>Проверка агентства</b><div>${db.agencyOk?badge("Проверено"):`<div class="mut">Нужна, чтобы отправлять предложения моделям.</div><button class="p" data-verify>Демо: пройти проверку</button>`}</div></div>`;if(!m){const a=db.agency||{};h+=`<form id="af" class="card"><b>Профиль агентства</b><div class="mut">Модели увидят это вместе с вашим предложением.</div>${a.name?"":fillBtn}${field("name","Название агентства",'required maxlength="60"',a.name)}${field("since","Работаем с (год)",'type="number" min="2000" max="2026" required',a.since)}${picks("langs","Языки команды",O.lang,a.langs)}<label>Формат работы<select name="format">${["Удалённо","Очно и удалённо","По договорённости"].map(v=>`<option value="${v}" ${a.format===v?"selected":""}>${v}</option>`).join("")}</select></label>${picks("about","О нас",O.aboutA,a.about)}${picks("terms","Условия",O.terms,a.terms)}${picks("contract","Основные пункты договора",O.contract,a.contract)}<div class="row"><button class="p">Сохранить профиль</button></div></form>`}if(m)h+=`${!db.items.some(x=>x.mine)?"":`<div class="card"><b>Моя анкета</b><div class="row"><button class="p" data-new>+ Разместить</button></div></div>`}${db.items.filter(x=>x.mine).map(card).join("")||empty("У вас пока нет анкеты.","Создать анкету","data-new")}`}
  if(role==="model"&&tab==="deal")h=h+(role==="model"?`<div class="card"><div class="st">${[["Запросы",()=>true],["Принято",d=>d.status==="принято"],["Отклонено",d=>d.status==="отклонено"]].map(([t,f])=>`<div><b>${myDeals().filter(f).length}</b>${t}</div>`).join("")}</div><div class="mut">Эту статистику видите только вы.</div></div>`:"")+toolTiles();
  if(role==="model"&&tab==="set")h=toolTiles()+h;
@@ -626,6 +615,63 @@ body:not(.app) #acc{display:none}
 #sheet .mi{display:flex;justify-content:space-between;width:100%;text-align:left;border-radius:14px;padding:12px 14px;margin:6px 0}
 #sheet .sh{display:flex;justify-content:space-between;gap:8px}
 </style>
+<style>
+/* компьютер: меню слева, широкий контент */
+@media (min-width:900px){
+body:not(.app) main{max-width:560px;padding-top:5vh}
+body.app main{max-width:none;margin:0 0 0 230px;padding:76px 32px 48px}
+body.app header{position:fixed;left:20px;top:22px;z-index:31;margin:0}
+body.app nav{top:0;bottom:0;left:0;right:auto;width:230px;flex-direction:column;justify-content:flex-start;gap:4px;padding:108px 12px 12px;border-top:0;border-right:1px solid var(--line)}
+body.app nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:11px 14px;border-radius:12px}
+body.app nav button[aria-pressed=true]{background:rgba(255,111,168,.14)}
+body.app nav button:hover{background:rgba(255,111,168,.08)}
+body.app main>div.tools{position:fixed;top:18px;right:24px;z-index:30;gap:8px}
+body.app .ib{width:38px;height:38px}
+body.app #view{max-width:1120px;margin:0 auto}
+/* узкие экраны-формы по центру */
+body.app #view>.card,body.app #view>form,body.app #view>.tour,body.app #view>.chead,body.app #view>.safe,body.app #view>.chat,body.app #view>.composer,body.app #view>.chatrow,body.app #view>h2,body.app #view>.empty,body.app #view>.mut,body.app #view>.warn,body.app #view>.esc{max-width:720px;margin-left:auto;margin-right:auto}
+body.app #view>[data-back],body.app #view>[data-toolback],body.app #view>[data-escback],body.app #view>[data-bell]{display:block;margin:0 auto 10px 0}
+/* каталог */
+body.app #view:has(>#list)>.tour,body.app #view>.flt{max-width:none}
+body.app .srch{max-width:560px;margin:8px 0 16px}
+body.app #list{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+body.app #list>.card{max-width:320px;width:100%}
+body.app .media{height:320px}
+body.app button.ad:hover,body.app .card.ad:hover{border-color:var(--acc)}
+/* сделки и инструменты в две колонки */
+body.app #view:has(>.dc),body.app #view:has(>.tl){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start;max-width:920px}
+body.app #view:has(>.dc)>*,body.app #view:has(>.tl)>*{grid-column:1/-1;max-width:none;margin:0;width:auto}
+body.app #view:has(>.dc)>.card:not(.tour),body.app #view:has(>.tl)>.card:not(.tour){grid-column:auto;align-self:stretch}
+/* анкета: фото слева, сведения справа */
+body.app #view:has(>.big){display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);column-gap:28px;align-content:start;max-width:960px}
+body.app #view:has(>.big)>*{grid-column:2;max-width:none;margin-left:0;margin-right:0}
+body.app #view:has(>.big)>[data-back]{grid-column:1/-1;justify-self:start}
+body.app #view:has(>.big)>.big{grid-column:1;grid-row:2/span 14;align-self:start;min-width:0}
+body.app #view:has(>.big)>.vb{justify-self:start}
+body.app .big .ph div{flex:0 0 100%;height:500px}body.app .big .cv{height:500px}
+body.app .cta{position:static}
+/* чат */
+body.app #view>.chat{min-height:calc(100vh - 380px)}
+body.app .composer{bottom:12px}
+body.app .toast{left:254px;right:24px;bottom:32px}
+body.app #view>.toast{max-width:520px!important;margin:auto!important}
+body.app #view>.nt{display:block;max-width:720px;margin:8px auto}
+body.app #view>.card:has(.st){grid-column:1/-1}
+body.app #view>.dc:not(.dc~.dc):not(:has(~.dc)){grid-column:1/-1;justify-self:center;width:100%;max-width:600px}
+body.app #cardimg{max-width:420px;margin:0 auto}
+body:not(.app) main{zoom:1.15}
+/* меню «?» и «Мой аккаунт» открываются под значком */
+#shade{background:transparent;align-items:flex-start;justify-content:flex-end}
+#sheet{width:360px;max-height:calc(100vh - 140px);margin:64px 24px 0 0;border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+body:not(.app) #sheet{margin-top:56px}
+/* Telegram на весь монитор: справа его кнопки, снизу панель задач */
+html.tgdesk body.app main>div.tools{top:14px;right:130px}
+html.tgdesk #sheet{margin-right:130px}
+html.tgdesk body.app main{padding-bottom:88px}
+html.tgdesk body.app .composer{bottom:64px}
+html.tgdesk body.app .toast{bottom:80px}
+}
+</style>
 <div id="shade" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
 (()=>{
@@ -694,6 +740,7 @@ acc.onclick=e=>{e.stopPropagation();root="acc";show("acc")};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)close()});
 try{
  tg?.BackButton?.onClick(back);
+ if(tg?.initData&&["tdesktop","macos","weba","webk","web"].includes(tg.platform))document.documentElement.classList.add("tgdesk");
  if(tg?.initData&&["ios","android","tdesktop","macos","weba","webk","web"].includes(tg.platform)&&tg.isVersionAtLeast("8.0")){document.documentElement.classList.add("tgfs");tg.requestFullscreen();tg.disableVerticalSwipes?.()}
 }catch(e){}
 })();
