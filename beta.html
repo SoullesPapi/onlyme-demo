@@ -102,7 +102,7 @@ const L=(ru,en)=>lang==="en"?en:ru;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e.t);e.t=setTimeout(()=>e.style.display="none",3200)}
-const ERR={bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],underage:["Сервис только для взрослых. Аккаунт заблокирован.","Adults only. The account is blocked."],kyc_off:["Проверка пока не настроена.","Verification is not set up yet."],kyc_error:["Сервис проверки не отвечает. Попробуйте позже.","The verification service is not responding. Try later."],profile_required:["Сначала заполните профиль.","Fill in your profile first."],photo_limit:["Не больше 3 фото.","3 photos maximum."],bad_photo:["Это фото не подходит. Выберите другое.","This photo cannot be used. Pick another."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."],need_subscription:["Нужна подписка агентства.","An agency subscription is required."],duplicate_sub:["Подписка уже активна.","The subscription is already active."],tg_error:["Telegram не принял запрос. Попробуйте позже.","Telegram rejected the request. Try later."],webhook_busy:["У бота уже подключён другой обработчик.","The bot already has another webhook."],bad_usd:["Цена в долларах: только число, например 35.","Dollar price: a number only, e.g. 35."],outdated:["Условия уже изменились. Откройте чат заново.","The terms have changed. Reopen the chat."]};
+const ERR={bad_code:["Код не найден, уже использован или устарел.","The code is wrong, used or expired."],consent_required:["Отметьте согласие.","Tick the consent box."],bad_signature:["Не удалось войти через Telegram.","Telegram sign-in failed."],expired:["Сессия устарела. Закройте и откройте снова.","Session expired. Close and reopen."],limit:["Слишком много действий. Попробуйте позже.","Too many actions. Try later."],duplicate:["Вы уже отправляли этой модели предложение.","You already sent this model an offer."],underage:["Сервис только для взрослых. Аккаунт заблокирован.","Adults only. The account is blocked."],kyc_off:["Проверка пока не настроена.","Verification is not set up yet."],kyc_error:["Сервис проверки не отвечает. Попробуйте позже.","The verification service is not responding. Try later."],profile_required:["Сначала заполните профиль.","Fill in your profile first."],photo_limit:["Не больше 3 фото.","3 photos maximum."],bad_photo:["Это фото не подходит. Выберите другое.","This photo cannot be used. Pick another."],not_verified:["Агентство ещё не проверено.","Your agency is not reviewed yet."],bad_number:["Проверьте числа: возраст от 18, доля 0–100, дни 1–90.","Check numbers: age 18+, share 0–100, days 1–90."],name_required:["Укажите имя.","Enter a name."],text_required:["Напишите текст.","Write some text."],blocked:["Аккаунт заблокирован.","Account blocked."],not_allowed:["Это действие уже недоступно.","This action is no longer available."],not_found:["Не найдено.","Not found."],need_subscription:["Нужна подписка агентства.","An agency subscription is required."],duplicate_sub:["Подписка уже активна.","The subscription is already active."],tg_error:["Telegram не принял запрос. Попробуйте позже.","Telegram rejected the request. Try later."],webhook_busy:["У бота уже подключён другой обработчик.","The bot already has another webhook."],bad_usd:["Цена в долларах: только число, например 35.","Dollar price: a number only, e.g. 35."],outdated:["Условия уже изменились. Откройте чат заново.","The terms have changed. Reopen the chat."]};
 const why=c=>ERR[c]?L(...ERR[c]):L("Что-то пошло не так. Попробуйте ещё раз.","Something went wrong. Try again.");
 async function api(action,data={}){
   let j;try{j=await (await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,action,initData:tg.initData})})).json()}catch(e){throw new Error(L("Нет связи с сервером.","Cannot reach the server."))}
@@ -124,7 +124,7 @@ const picked=name=>[...document.querySelectorAll(`[data-chips="${name}"] .on`)].
 const view=h=>{$("#view").innerHTML=h};
 function nav(){
   const n=$("#nav");if(!me||!me.role){n.hidden=true;return}n.hidden=false;
-  const items=[["home",me.role==="agency"?L("Каталог","Catalog"):L("Моя анкета","My profile")],["offers",L("Сделки","Deals")],["account",me.role==="agency"?L("Агентство","Agency"):L("Аккаунт","Account")]];
+  const items=[["home",me.role==="agency"?L("Каталог","Catalog"):me.role==="manager"?L("Мои модели","My models"):L("Моя анкета","My profile")],...(me.role==="manager"?[]:[["offers",L("Сделки","Deals")]]),["account",me.role==="agency"?L("Агентство","Agency"):L("Аккаунт","Account")]];
   if(me.admin)items.push(["admin",L("Админ","Admin")]);
   n.innerHTML=items.map(([id,t])=>`<button type="button" data-tab="${id}" class="${tab===id?"on":""}">${ico(id)}${t}</button>`).join("");
 }
@@ -135,12 +135,12 @@ async function render(){
   if(sub&&sub.type==="chat")return chat();
   if(sub&&sub.type==="offer")return offerForm();
   view(`<div class="card mut">${L("Загрузка…","Loading…")}</div>`);
-  await ({home:me.role==="agency"?catalog:profileForm,offers,account,admin:adminPage}[tab])();
+  await ({home:me.role==="agency"?catalog:me.role==="manager"?managerPage:profileForm,offers,account,admin:adminPage}[tab])();
 }
 
 function register(){
   view(`<h2>${L("Кто вы?","Who are you?")}</h2>
-  <div class="roles"><button type="button" class="${regRole==="model"?"on":""}" data-role="model">${ico("model")}<b>${L("Я модель","I am a model")}</b>${L("Получаю предложения и решаю сама","I get offers and decide myself")}</button><button type="button" class="${regRole==="agency"?"on":""}" data-role="agency">${ico("agency")}<b>${L("Я агентство","I am an agency")}</b>${L("Ищу моделей и предлагаю условия","I find models and offer terms")}</button></div>
+  <div class="roles"><button type="button" class="${regRole==="model"?"on":""}" data-role="model">${ico("model")}<b>${L("Я модель","I am a model")}</b>${L("Получаю предложения и решаю сама","I get offers and decide myself")}</button><button type="button" class="${regRole==="agency"?"on":""}" data-role="agency">${ico("agency")}<b>${L("Я агентство","I am an agency")}</b>${L("Ищу моделей и предлагаю условия","I find models and offer terms")}</button><button type="button" style="grid-column:1/-1" class="${regRole==="manager"?"on":""}" data-role="manager">${ico("account")}<b>${L("Я менеджер модели","I manage a model")}</b>${L("Заполняю анкету, а модель подтверждает","I fill in the profile, the model confirms")}</button></div>
   <div class="card mut">${L("Это тестовая версия. Мы храним: ваш Telegram ID, анкету, предложения и сообщения. Модели проходят проверку личности через Didit. Не отправляйте другим пользователям документы, пароли и деньги. Удалить свои данные можно в любой момент.","This is a test version. We store your Telegram ID, profile, offers and messages. Models verify their identity through Didit. Never send other users documents, passwords or money. You can delete your data at any time.")}</div>
   <label class="check"><input type="checkbox" id="adult">${L("Мне есть 18 лет, я принимаю правила и политику конфиденциальности","I am 18 or older and accept the rules and privacy policy")}</label>
   ${docLinks()}
@@ -155,7 +155,7 @@ async function profileForm(){
   ${st?`<p class="warn">${waiting?L("Документы на ручной проверке.","Your documents are under manual review."):st==="Declined"?L("Проверка не пройдена. Можно попробовать ещё раз.","Verification failed. You can try again."):st==="NoAge"?L("Не удалось определить возраст. Попробуйте ещё раз.","Could not determine your age. Try again."):open?L("Проверка начата, но не закончена.","Verification started but not finished."):L("Проверка не завершена. Начните заново.","Verification was not completed. Start again.")}</p>`:""}
   <div class="row">${waiting?"":`<button type="button" class="p" id="kyc">${open?L("Продолжить проверку","Continue verification"):L("Пройти проверку","Verify me")}</button>`}${st?`<button type="button" id="kyccheck">${L("Обновить результат","Refresh result")}</button>`:""}</div></div>`;
   view(`<h2>${model?L("Моя анкета","My profile"):L("Профиль агентства","Agency profile")}</h2>
-  ${kyc}${model?`<div class="card">${me.profile?`<div class="thumbs">${p.photo_urls.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" class="x" data-rm="${i}" aria-label="${L("Удалить фото","Delete photo")}">✕</button></div>`).join("")}${p.photo_urls.length<3?`<div><label>+<input type="file" id="file" accept="image/*" hidden></label></div>`:""}</div>
+  ${model?managerCard():""}${kyc}${model?`<div class="card">${me.profile?`<div class="thumbs">${p.photo_urls.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button type="button" class="x" data-rm="${i}" aria-label="${L("Удалить фото","Delete photo")}">✕</button></div>`).join("")}${p.photo_urls.length<3?`<div><label>+<input type="file" id="file" accept="image/*" hidden></label></div>`:""}</div>
   <p class="mut">${p.photo_urls.length?(p.photos_ok?`<span class="ok">${L("Фото одобрены, их видят проверенные агентства.","Photos approved: reviewed agencies can see them.")}</span>`:`<span class="warn">${L("Фото на проверке, агентства их пока не видят.","Photos are under review, agencies cannot see them yet.")}</span>`):L("До 3 фото.","Up to 3 photos.")} ${L("Только ваши фото, без наготы. Помните: агентство может сделать скриншот.","Only your own photos, no nudity. Remember: an agency can take a screenshot.")}</p>`:`<span class="mut">${L("Сначала сохраните анкету, потом добавьте фото.","Save your profile first, then add photos.")}</span>`}</div>`:""}
   <form id="pf" class="card">
   <label>${model?L("Имя или псевдоним","Name or nickname"):L("Название","Name")}</label><input name="name" maxlength="60" required value="${esc(p.name)}">
@@ -169,15 +169,41 @@ async function profileForm(){
   <div class="row"><button class="p">${L("Сохранить","Save")}</button></div></form>`);
 }
 
+const managerCard=()=>me.manager?`<div class="card"><b>${L("Ваш менеджер","Your manager")}: ${esc(me.manager)}</b><p class="mut">${L("Сделки и чаты видите только вы. Чтобы убрать анкету из каталога, снимите галочку внизу и сохраните.","Only you see deals and chats. To hide your profile, untick the box below and save.")}</p><div class="row"><button type="button" id="mgoff">${L("Отключить менеджера","Remove manager")}</button></div></div>`
+:`<details class="card"><summary>${L("У меня есть код от менеджера","I have a manager's code")}</summary><form id="codef"><input name="code" maxlength="10" autocapitalize="characters" autocomplete="off" required><div class="row"><button class="p">${L("Посмотреть анкету","See the profile")}</button></div></form><div id="invite"></div></details>`;
+function invitePreview(d,code){
+  const rows=[[L("Менеджер","Manager"),`${d.mname} · ${d.contact}`],[L("Имя","Name"),d.name],[L("Возраст","Age"),d.age],[L("Доля агентства, %","Agency share, %"),d.share],[L("О себе","About"),d.about],[L("Языки","Languages"),show(d.langs,LANGS)],[L("Границы","Limits"),show(d.limits,LIMITS)],[L("Готова","Ready"),show(d.ready,READY)]];
+  $("#invite").innerHTML=`<div class="ctlist">${rows.map(([k,v])=>`<div><span class="mut">${k}</span><br>${esc(v)||"—"}</div>`).join("")}</div>
+  <p class="warn">${L("Эти данные заменят вашу анкету.","This replaces your profile.")}</p>
+  <label class="check"><input type="checkbox" id="consent">${L("Это моя анкета. Я согласна опубликовать её и разрешаю этому менеджеру меня представлять.","This is my profile. I agree to publish it and let this manager represent me.")}</label>
+  <div class="row"><button type="button" class="p" data-accept="${esc(code)}">${L("Согласна опубликовать","Agree and publish")}</button></div>`;
+}
+const INV={pending:["ждёт модель","waiting for the model"],checking:["согласилась, ждёт проверки","agreed, not verified yet"],live:["согласие и проверка есть","agreed and verified"],off:["отключила менеджера","removed you"],expired:["код устарел","code expired"]};
+async function managerPage(){
+  const list=await api("invite_list");
+  view(`<h2>${L("Мои модели","My models")}</h2><div class="card mut">${L("Заполните анкету и отправьте модели код. В каталоге она появится, только когда модель сама согласится и пройдёт проверку. Фото модель добавляет сама.","Fill in the profile and send the model the code. It appears in the catalog only after she agrees and verifies herself. The model adds photos.")}</div>
+  ${list.map(i=>`<div class="card"><b>${esc(i.name)}</b> <span class="${i.status==="live"?"ok":"warn"}">· ${L(...INV[i.status])}</span>${i.status==="pending"?`<p>${L("Код","Code")}: <b style="user-select:all;letter-spacing:2px">${esc(i.code)}</b></p><p class="mut">${L("Передайте модели: открой @onlymemarketbot → «Я модель» → «У меня есть код от менеджера». Код действует 7 дней.","Tell the model: open @onlymemarketbot → “I am a model” → “I have a manager's code”. Valid for 7 days.")}</p><div class="row"><button type="button" data-copy="${esc(i.code)}">${L("Скопировать","Copy")}</button><button type="button" data-invdel="${esc(i.code)}">${L("Отменить","Cancel")}</button></div>`:""}</div>`).join("")}
+  <form id="mf" class="card"><h3>${L("Новая анкета","New profile")}</h3>
+  <label>${L("Ваше имя (менеджер)","Your name (manager)")}</label><input name="mname" maxlength="60" required>
+  <label>${L("Ваш Telegram для связи","Your Telegram contact")}</label><input name="contact" maxlength="100" required placeholder="@username">
+  <label>${L("Имя или псевдоним модели","Model's name or nickname")}</label><input name="name" maxlength="60" required>
+  <label>${L("Возраст","Age")}</label><input name="age" type="number" min="18" max="99" required>
+  <label>${L("Желаемая доля агентства, %","Preferred agency share, %")}</label><input name="share" type="number" min="0" max="100" value="30" required>
+  <label>${L("О себе","About")}</label><textarea name="about" rows="3" maxlength="1000"></textarea>
+  <label>${L("Языки","Languages")}</label>${chips("langs",LANGS,"")}
+  <label>${L("Границы","Limits")}</label>${chips("limits",LIMITS,"")}
+  <label>${L("Готова делать","Ready to do")}</label>${chips("ready",READY,"")}
+  <div class="row"><button class="p">${L("Получить код","Get the code")}</button></div></form>`);
+}
+
 async function catalog(){
   me=await api("me");
   if(!me.profile){tab="account";nav();return profileForm()}
   if(!me.verified)return view(`<div class="card"><h2 class="warn">${L("Агентство на проверке","Agency under review")}</h2><p class="mut">${L("Каталог моделей откроется после одобрения. Вам придёт сообщение в боте.","The model catalog opens after approval. The bot will message you.")}</p></div>`);
-  if(!me.billing.active){await loadRate();return view(payCard())}
   const list=await api("catalog");
   view(`<div class="banner"><b>${L("Найдите модель, которой подходят ваши условия","Find a model your terms suit")}</b><span class="mut">${L("У каждой свои границы и желаемая доля. Чат открывается только после согласия.","Each has her own limits and preferred share. Chat opens only after consent.")}</span></div>
   ${list.length?`<div class="grid">${list.map(m=>`<div class="card"><div class="shot">${m.photo_urls.length?`<div class="scroll">${m.photo_urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:`<div class="none">${LOGO()}</div>`}<div class="who"><b>${esc(m.name)}, ${esc(m.age)}</b><span>${esc(show(m.langs,LANGS))}</span></div></div>
-  <div class="info"><span class="pill">${L("доля","share")} ${esc(m.share)}%</span><span class="ok" style="font-size:11px">✓ ${L("личность проверена","identity verified")}</span>${m.about?`<div class="lim">${esc(m.about)}</div>`:""}<div class="lim">${L("Границы","Limits")}: ${esc(show(m.limits,LIMITS))||"—"}</div><div class="lim">${L("Готова","Ready")}: ${esc(show(m.ready,READY))||"—"}</div>
+  <div class="info"><span class="pill">${L("доля","share")} ${esc(m.share)}%</span><span class="ok" style="font-size:11px">✓ ${L("личность проверена","identity verified")}</span>${m.via_manager?` <span class="pill">${L("через менеджера","via manager")}</span>`:""}${m.about?`<div class="lim">${esc(m.about)}</div>`:""}<div class="lim">${L("Границы","Limits")}: ${esc(show(m.limits,LIMITS))||"—"}</div><div class="lim">${L("Готова","Ready")}: ${esc(show(m.ready,READY))||"—"}</div>
   <button type="button" class="p" data-offer="${esc(m.user_id)}" data-name="${esc(m.name)}" data-share="${esc(m.share)}">${L("Предложить","Send offer")}</button></div></div>`).join("")}</div>`:`<div class="card mut">${L("Пока нет анкет.","No profiles yet.")}</div>`}`);
 }
 const day=d=>new Date(d).toLocaleDateString(lang==="ru"?"ru-RU":"en-GB");
@@ -196,7 +222,6 @@ async function loadRate(){
 const money=(v,c)=>new Intl.NumberFormat(lang==="ru"?"ru-RU":"en-US",{style:"currency",currency:c,currencyDisplay:"narrowSymbol",minimumFractionDigits:0,maximumFractionDigits:v<100?2:0}).format(v);
 const usdOf=stars=>+me.billing.usd||stars*STAR_USD;
 const priceNote=stars=>{const u=usdOf(stars);return ` (≈ ${money(u,"USD")}${fx?" · "+money(u*fx,CUR):""})`};
-const payCard=()=>`<div class="card"><h2>${L("Подписка агентства","Agency subscription")}</h2><p class="mut">${L("Каталог моделей и отправка предложений. 30 дней, продлевается автоматически, отменить можно в настройках Telegram. Ваши прежние сделки и чаты открыты и без подписки.","The model catalog and sending offers. 30 days, renews automatically, cancel it in Telegram settings. Your existing deals and chats stay open without it.")}</p><div class="row"><button type="button" class="p" id="pay">${L("Оплатить","Pay")} ${esc(me.billing.price)} ⭐${priceNote(me.billing.price)}</button></div><p class="mut">${L("Суммы в деньгах примерные: цена зависит от страны и способа покупки Stars. Stars можно купить картой в Telegram или через @PremiumBot.","Money amounts are approximate: the price depends on your country and how you buy Stars. You can buy Stars by card in Telegram or via @PremiumBot.")}</p></div>`;
 function offerForm(){
   view(`<div class="row"><button type="button" data-back>← ${L("Назад","Back")}</button></div><h2>${L("Предложение для","Offer to")} ${esc(sub.name)}</h2>
   <form id="of" class="card"><label>${L("Доля агентства, %","Agency share, %")}</label><input name="share" type="number" min="0" max="100" required value="${esc(sub.share)}">
@@ -253,7 +278,7 @@ async function loadContract(id){
 }
 async function account(){
   if(me.role==="agency")await profileForm();else view(`<h2>${L("Аккаунт","Account")}</h2>`);
-    $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
+    $("#view").insertAdjacentHTML("beforeend",`<div class="card mut">${L("Вы вошли как","Signed in as")}: ${me.role==="model"?L("модель","model"):me.role==="manager"?L("менеджер","manager"):L("агентство","agency")}${me.role==="agency"?(me.verified?` · <span class="ok">${L("проверено","reviewed")}</span>`:` · <span class="warn">${L("на проверке","under review")}</span>`):""}<div class="row"><button type="button" id="del">${L("Удалить мои данные","Delete my data")}</button></div></div>`);
 }
 async function adminPage(){
   const d=await api("admin_list");pending=d.photos;
@@ -273,19 +298,21 @@ const DOCS={rules:{ru:["Правила",[
 ["Кто может пользоваться","Только люди от 18 лет, по своей воле и от своего имени. Одна роль на аккаунт: модель или агентство. Модели проходят проверку личности, агентства проверяет владелец сервиса."],
 ["Что такое OnlyMe","Площадка, где модели размещают анкеты, а агентства отправляют им предложения. OnlyMe не работодатель, не агент и не сторона ваших договоров и не гарантирует доход или честность другой стороны."],
 ["Запрещено","Всё, что связано с людьми младше 18 лет. Принуждение, угрозы, обман, торговля людьми. Предложения интимных услуг и эскорта. Наготу и откровенные материалы в анкетах. Чужие фото и данные. Плату с моделей за вступление, обучение или размещение. Изъятие документов и паролей. Спам и сбор контактов. Всё, что запрещено законом вашей страны."],
+["Менеджеры","Менеджер может только подготовить анкету. Она публикуется, когда модель сама согласится со своего аккаунта и пройдёт проверку. Мы храним черновик, имя и контакт менеджера. Модель может отключить менеджера в любой момент."],
 ["Согласие","Модель вправе отказаться от любого задания и прекратить сотрудничество. Приложение не заставляет принимать предложения."],
 ["Договор и расчёты","Договор из приложения является образцом, согласие в приложении не заменяет подписи. OnlyEscrow является отдельным сервисом со своими правилами, за него мы не отвечаем. Налоги каждая сторона платит сама."],
-["Подписка агентств","Если включён платный режим, подписка на 30 дней оплачивается в Telegram Stars и продлевается автоматически. Отменить можно в настройках Telegram. Вопросы об оплате и возврате: команда /paysupport в боте."],
 ["Нарушения","Мы можем отклонить фото или заблокировать аккаунт. О нарушении сообщайте кнопкой «Пожаловаться» в сделке. При опасности обращайтесь в полицию."]]],
 en:["Rules",[
 ["Who can use it","Only people aged 18 or older, acting voluntarily and for themselves. One role per account: model or agency. Models pass identity verification; the service owner reviews agencies."],
+["What OnlyMe is","A place where models post profiles and agencies send them offers. OnlyMe is not an employer, an agent or a party to your contracts, and does not guarantee income or the other side's honesty."],
 ["Not allowed","Anything involving people under 18. Coercion, threats, deception, human trafficking. Offers of sexual or escort services. Nudity or explicit material in profiles. Other people's photos or data. Charging models to join, train or be listed. Taking documents or passwords. Spam and collecting contacts. Anything illegal where you live."],
+["Managers","A manager may only draft a profile. It is published after the model agrees in her own account and verifies herself. We store the draft and the manager's name and contact. The model can remove the manager at any time."],
 ["Consent","A model may refuse any task and end the cooperation. The app never forces anyone to accept an offer."],
 ["Contracts and money","The contract from the app is a sample; agreeing in the app does not replace signatures. OnlyEscrow is a separate service with its own rules, and we are not responsible for it. Each side pays its own taxes."],
-["Agency subscription","When paid mode is on, a 30-day subscription is paid in Telegram Stars and renews automatically. Cancel it in Telegram settings. Payment and refund questions: the /paysupport command in the bot."],
 ["Violations","We may reject photos or block an account. Report violations with the “Report” button in a deal. If you are in danger, contact the police."]]]},
 privacy:{ru:["Конфиденциальность",[
 ["Что мы храним","Telegram ID, язык, роль и отметку о возрасте; анкету и фото; предложения и сообщения; условия договоров и их PDF; жалобы; данные об оплате (сумма, дата, номер платежа); статус проверки личности, номер проверки и возраст."],
+["Проверка личности","Документ и селфи модель передаёт сервису Didit, он обрабатывает их по своей политике. Наш сервер получает результат проверки вместе с данными документа, но сохраняет только статус, номер проверки и возраст."],
 ["Зачем","Чтобы приложение работало: анкеты, сделки, договоры, оплата, защита от несовершеннолетних и нарушителей. Рекламе и третьим лицам данные не продаём."],
 ["Кто видит","Анкеты моделей видят одобренные агентства, фото после проверки. Переписку и договор видят участники сделки. Владелец сервиса имеет технический доступ к данным. Ваш Telegram ID другим пользователям не показывается."],
 ["Где и через кого","Данные лежат на серверах Supabase в ЕС. Уведомления, договоры и оплата идут через Telegram. Страницу и файлы отдают GitHub, Google Fonts и jsDelivr (курсы валют): они видят технические данные соединения, например IP-адрес. Часовой пояс для выбора валюты остаётся на вашем устройстве."],
@@ -319,6 +346,10 @@ document.addEventListener("click",e=>{
   if("close" in d)return closeSheet();
   if(b.id==="help")return help();
   if(d.doc)return doc(d.doc);
+  if(d.copy){navigator.clipboard?.writeText(d.copy);return toast(L("Код скопирован.","Code copied."))}
+  if(d.invdel){b.disabled=true;return run(async()=>{await api("invite_delete",{code:d.invdel});await managerPage()})}
+  if(d.accept){if(!$("#consent").checked)return toast(L("Отметьте согласие.","Tick the consent box."));b.disabled=true;return run(async()=>{try{await api("invite_accept",{code:d.accept,consent:true});me=await api("me");await render();toast(L("Анкета сохранена. Пройдите проверку личности.","Saved. Now verify your identity."))}finally{b.disabled=false}})}
+  if(b.id==="mgoff"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L("Точно отключить? Нажмите ещё раз","Sure? Tap again");return}b.disabled=true;return run(async()=>{await api("manager_remove");me=await api("me");await render()})}
   if(b.id==="kyc"){b.disabled=true;return run(async()=>{try{const r=await api("start_verification");tg.openLink?tg.openLink(r.url):window.open(r.url);me=await api("me");await render();toast(L("Пройдите проверку, вернитесь и нажмите «Обновить результат».","Finish the check, come back and tap “Refresh result”."))}finally{b.disabled=false}})}
   if(b.id==="kyccheck"){b.disabled=true;return run(async()=>{try{await api("check_verification")}finally{me=await api("me").catch(()=>me);await render()}})}
   if(b.id==="acc"){tab="account";sub=null;return run(render)}
@@ -337,10 +368,7 @@ document.addEventListener("click",e=>{
   if(d.counter){const f=$(`[data-cf="${d.counter}"]`);f.hidden=!f.hidden;return}
   if(d.report){const f=$(`[data-rf="${d.report}"]`);f.hidden=!f.hidden;return}
   if(d.respond){b.disabled=true;return run(async()=>{try{await api("respond",{offer_id:+d.id,decision:d.respond})}finally{await offers()}})}
-  if(d.paid){b.disabled=true;return run(async()=>{try{await api("admin_billing",{paid:d.paid==="true",price:+$("#price").value,usd:$("#usd").value});toast(L("Сохранено.","Saved."))}finally{await adminPage()}})}
-  if(d.grant){b.disabled=true;return run(async()=>{await api("admin_grant",{user_id:d.grant});await adminPage()})}
   if(d.refund){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L("Точно вернуть? Нажмите ещё раз","Sure? Tap again");return}b.disabled=true;return run(async()=>{try{await api("admin_refund",{charge_id:d.refund})}finally{await adminPage()}})}
-  if(b.id==="pay"){b.disabled=true;return run(async()=>{try{if(!tg.openInvoice)throw new Error(L("Откройте приложение в Telegram.","Open the app in Telegram."));const r=await api("subscribe");tg.openInvoice(r.url,st=>{if(st==="paid"){toast(L("Оплачено. Открываем каталог…","Paid. Opening the catalog…"));setTimeout(()=>{tab="home";run(render)},3000)}})}finally{b.disabled=false}})}
   if(d.set){b.disabled=true;return run(async()=>{await api("admin_set",{user_id:d.uid,field:d.set,value:d.val==="true"});await adminPage()})}
   if(b.id==="del"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=L("Нажмите ещё раз: удалить навсегда","Tap again to delete forever");return}
     return run(async()=>{await api("delete_me");me=await api("me");tab="home";sub=null;await render();toast(L("Данные удалены.","Data deleted."))})}
@@ -349,6 +377,8 @@ document.addEventListener("submit",e=>{
   e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),btn=f.querySelector("button:not([type=button])");btn.disabled=true;
   run(async()=>{
     if(f.id==="pf"){await api("save_profile",{...v,age:+v.age,share:+v.share,langs:picked("langs"),limits:picked("limits"),ready:me.role==="model"?picked("ready"):v.ready,published:!!v.published});me=await api("me");toast(L("Сохранено.","Saved."));await render()}
+    else if(f.id==="mf"){await api("invite_create",{...v,age:+v.age,share:+v.share,langs:picked("langs"),limits:picked("limits"),ready:picked("ready")});await managerPage();window.scrollTo(0,0);toast(L("Код готов.","The code is ready."))}
+    else if(f.id==="codef"){const code=v.code.trim().toUpperCase();invitePreview(await api("invite_view",{code}),code)}
     else if(f.id==="of"){await api("send_offer",{model_id:sub.id,share:+v.share,days:+v.days,body:v.body});sub=null;tab="offers";await render();toast(L("Предложение отправлено.","Offer sent."))}
     else if(f.id==="ctf"){const id=sub.id;await api("contract_save",{offer_id:id,version:contractData.contract?.version||0,terms:v});f.hidden=true;contractShown="";await loadContract(id);toast(L("Отправлено.","Sent."))}
     else if(f.id==="sf"){await api("send_message",{offer_id:sub.id,body:v.body});f.reset();await sub.load()}
